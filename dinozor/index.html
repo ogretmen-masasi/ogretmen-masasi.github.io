@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2b1650">
+<title>Dinozor Parkı</title>
+<link rel="icon" href="simge-192.png">
+<link rel="apple-touch-icon" href="simge-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Nunito;src:url(yazi/nunito.ttf);font-weight:200 1000;font-display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b1650;font-family:Nunito,"Arial Rounded MT Bold",Arial,sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#tuval{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#arayuz{position:fixed;inset:0;pointer-events:none}
+.ekran{position:absolute;inset:0;display:none;pointer-events:none}
+.ekran.acik{display:block}
+.dugme{pointer-events:auto;border:0;border-radius:50%;color:#fff;font-size:min(11vmin,64px);line-height:1;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 .7vmin 0 rgba(0,0,0,.35),0 1.5vmin 3vmin rgba(0,0,0,.4);cursor:pointer;touch-action:manipulation;font-family:inherit}
+.dugme:active{transform:translateY(.5vmin) scale(.96)}
+.yesil{background:linear-gradient(#5ee06a,#1fa83a)}.turuncu{background:linear-gradient(#ffb347,#f0701a)}.mavi{background:linear-gradient(#5bc0ff,#2a7ad8)}.kirmizi{background:linear-gradient(#ff7a7a,#d63030)}
+/* yükleme */
+#yukleme{background:#2b1650}
+#kapakArka,#kapakOn{position:absolute;inset:0}
+#kapakArka{background:url(resim/kapak.webp) center/cover no-repeat;filter:blur(14px) brightness(.7);transform:scale(1.1)}
+#kapakOn{background:url(resim/kapak.webp) center/cover no-repeat}
+@media (max-aspect-ratio:1/1){#kapakOn{background-size:auto 62%;background-position:92% 46%}}
+#yukleme::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(20,5,30,.75))}
+#ayakCubuk{position:absolute;left:8%;right:8%;bottom:9%;z-index:2;display:flex;justify-content:space-between;font-size:min(8vmin,48px);filter:drop-shadow(0 2px 3px #000)}
+#olmadi{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;background:rgba(30,10,45,.78);color:#fff;border-radius:9vmin;padding:2vmin 6vmin;font-weight:900;font-size:min(9vmin,60px);white-space:nowrap;text-align:center;box-shadow:0 .5vmin 1.5vmin rgba(0,0,0,.35)}
+#olmadi.acik{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#ayakCubuk span{opacity:.18;transform:scale(.8);transition:opacity .25s,transform .25s}
+#ayakCubuk span.dolu{opacity:1;transform:scale(1.1)}
+#oynat{position:absolute;left:50%;bottom:14%;width:min(30vmin,190px);height:min(30vmin,190px);margin-left:calc(min(30vmin,190px)/-2);z-index:3;font-size:min(16vmin,100px);padding-left:1.2vmin;animation:ziplar 1s ease-in-out infinite;display:none}
+#oynat.hazir{display:flex}
+@keyframes ziplar{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3vmin) scale(1.08)}}
+#uyari{position:fixed;inset:0;z-index:50;background:#2b1650;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;text-align:center;padding:6vmin}
+#uyari .u1{font-size:min(30vmin,180px)}#uyari .u2{font-size:min(6.5vmin,40px);font-weight:900}
+#uyari .dugme{width:min(22vmin,130px);height:min(22vmin,130px);font-size:min(12vmin,70px)}
+/* seçim */
+#secimOnay{position:absolute;right:5%;bottom:6%;width:min(22vmin,140px);height:min(22vmin,140px);font-size:min(12vmin,80px);display:none;animation:ziplar 1s ease-in-out infinite}
+#secimOnay.hazir{display:flex}
+#secUst{position:absolute;left:2vmin;top:max(2vmin,env(safe-area-inset-top))}
+#secKilit{position:absolute;left:50%;top:14%;transform:translateX(-50%);display:none;align-items:center;gap:1.5vmin;background:rgba(30,10,45,.7);color:#fff;border-radius:9vmin;padding:1vmin 4vmin;font-weight:900;font-size:min(9vmin,56px);white-space:nowrap;box-shadow:0 .5vmin 1.5vmin rgba(0,0,0,.35)}
+#secKilit.acik{display:flex}
+#secSol,#secSag{position:absolute;bottom:6%;width:min(17vmin,100px);height:min(17vmin,100px);font-size:min(8vmin,48px);opacity:.92}
+#secSol{left:5%}#secSag{right:calc(5% + min(22vmin,140px) + 4vmin)}
+#secNokta{position:absolute;left:0;right:0;bottom:3%;display:flex;justify-content:center;gap:1.6vmin}
+#secNokta i{width:min(3vmin,18px);height:min(3vmin,18px);border-radius:50%;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35)}
+#secNokta i.ac{background:#ffd24d}
+#secNokta i.su{transform:scale(1.5);border-color:#fff}
+/* yumurta çatlatma */
+#yumurtaCik{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,220,120,.35),rgba(20,5,35,.85) 70%);pointer-events:auto;cursor:pointer}
+#yumurtaCik.acik{display:flex}
+#yumurtaBuyuk{--r:#ffc107;position:relative;width:min(46vmin,280px);height:min(60vmin,365px);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 8%,transparent 9%),radial-gradient(circle at 65% 55%,var(--r) 0 9%,transparent 10%),radial-gradient(circle at 30% 70%,var(--r) 0 7%,transparent 8%),radial-gradient(circle at 70% 25%,var(--r) 0 6%,transparent 7%),linear-gradient(#fffbe8,#f3e2b5);
+  box-shadow:inset -3vmin -3vmin 0 rgba(0,0,0,.08),0 2vmin 4vmin rgba(0,0,0,.5);border:min(1.2vmin,7px) solid #3a2410;animation:yBekle 1.6s ease-in-out infinite}
+#yumurtaBuyuk.salla{animation:ySalla .45s ease-in-out}
+#yumurtaBuyuk i{position:absolute;display:none;height:min(1.2vmin,7px);background:#3a2410;border-radius:9px;transform-origin:left center}
+#yumurtaBuyuk .k1{left:18%;top:38%;width:34%;transform:rotate(18deg)}
+#yumurtaBuyuk .k2{left:48%;top:46%;width:30%;transform:rotate(-28deg)}
+#yumurtaBuyuk .k3{left:30%;top:58%;width:42%;transform:rotate(-8deg)}
+#yumurtaBuyuk.c1 .k1,#yumurtaBuyuk.c2 .k1,#yumurtaBuyuk.c2 .k2,#yumurtaBuyuk.c3 i{display:block}
+#yumurtaEl{position:absolute;left:58%;top:62%;font-size:min(14vmin,84px);animation:ziplar .8s ease-in-out infinite;pointer-events:none}
+#yumurtaCik.parla{background:#fff;transition:background .35s}
+#yumurtaCik.parla #yumurtaBuyuk{transform:scale(1.4);opacity:0;transition:transform .4s,opacity .4s}
+@keyframes yBekle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes ySalla{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+/* harita (v4): orman → çöl → volkan */
+#harita{background:radial-gradient(ellipse at 50% 40%,#4a8a5a,#2b4a3a 55%,#1c1430);pointer-events:auto}
+#hDuraklar{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:0;padding:4vmin 4vmin 14vmin}
+.durak{pointer-events:auto;position:relative;flex:none;width:min(27vmin,170px);display:flex;flex-direction:column;align-items:center;gap:1.2vmin;cursor:pointer;border:0;background:none;padding:0;font-family:inherit}
+.durak .yuz{position:relative;width:min(27vmin,170px);height:min(27vmin,170px);border-radius:50%;background:center/cover no-repeat;border:min(1.2vmin,8px) solid #fff8e0;box-shadow:0 1vmin 0 rgba(0,0,0,.35),0 2vmin 4vmin rgba(0,0,0,.45);transition:transform .25s,filter .4s}
+.durak .simge{position:absolute;right:-2vmin;bottom:-1vmin;font-size:min(10vmin,60px);filter:drop-shadow(0 .5vmin .6vmin rgba(0,0,0,.6))}
+.durak .kilit{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:min(13vmin,80px);filter:drop-shadow(0 .5vmin 1vmin #000)}
+.durak .yild{font-size:min(6.5vmin,40px);letter-spacing:.4vmin;filter:drop-shadow(0 .4vmin .5vmin rgba(0,0,0,.5))}
+.durak .yild i{font-style:normal}.durak .yild i.bos{filter:grayscale(1) brightness(.55)}
+.durak.kilitli .yuz{filter:grayscale(.9) brightness(.45)}
+.durak.kilitli .kilit{display:flex}
+.durak.kilitli .yild{visibility:hidden}
+.durak.secili .yuz{transform:scale(1.12);border-color:#ffd24d;box-shadow:0 0 0 min(1vmin,6px) rgba(255,210,77,.6),0 2vmin 4vmin rgba(0,0,0,.5)}
+.durak .isaret{position:absolute;top:calc(min(-11vmin,-60px));left:50%;transform:translateX(-50%);font-size:min(11vmin,64px);display:none;animation:ziplar .8s ease-in-out infinite;filter:drop-shadow(0 .5vmin .6vmin rgba(0,0,0,.6))}
+.durak.secili .isaret{display:block}
+.durak.kiriliyor .yuz{animation:ySalla .45s ease-in-out 2}
+.durak.kiriliyor .kilit{animation:kilitUc .9s .5s ease-in forwards}
+@keyframes kilitUc{to{transform:translateY(-12vmin) scale(1.6) rotate(25deg);opacity:0}}
+.yolcuk{flex:1 1 0;max-width:12vmin;min-width:3vmin;height:0;border-top:min(1.4vmin,9px) dashed rgba(255,248,224,.75);margin-bottom:8vmin}
+@media (max-aspect-ratio:1/1){#hDuraklar{flex-direction:column-reverse;padding:12vmin 4vmin 26vmin}
+  .durak,.durak .yuz{width:min(34vmin,190px)}.durak .yuz{height:min(34vmin,190px)}
+  .yolcuk{flex:1 1 0;max-width:none;max-height:9vh;min-height:2vh;width:0;height:auto;border-top:0;border-left:min(1.4vmin,9px) dashed rgba(255,248,224,.75);margin:0}}
+#haritaOnay{position:absolute;right:5%;bottom:6%;width:min(22vmin,140px);height:min(22vmin,140px);font-size:min(12vmin,80px);animation:ziplar 1s ease-in-out infinite}
+#haritaUst{position:absolute;left:2vmin;top:max(2vmin,env(safe-area-inset-top))}
+#secGeri{position:absolute;right:2vmin;top:max(2vmin,env(safe-area-inset-top));width:min(15vmin,90px);height:min(15vmin,90px);font-size:min(8vmin,48px)}
+/* koşu arayüzü */
+#ust{position:absolute;left:0;right:0;top:0;padding:max(1.5vmin,env(safe-area-inset-top)) 2vmin 0;display:flex;align-items:flex-start;justify-content:space-between;gap:1.5vmin}
+.hap{display:flex;align-items:center;gap:1vmin;background:rgba(30,10,45,.55);border-radius:9vmin;padding:.6vmin 2.4vmin .6vmin 1.4vmin;color:#fff;font-weight:900;font-size:min(7vmin,40px);line-height:1.2;box-shadow:0 .5vmin 1.5vmin rgba(0,0,0,.35)}
+.hap b{min-width:1.2em;text-align:left}
+#sayaclar{display:flex;flex-direction:column;gap:1vmin;align-items:flex-start}
+#yol{flex:1;min-width:0;max-width:none;margin:1.8vmin 5vmin 0 1vmin;height:min(5vmin,28px);border-radius:9vmin;background:rgba(30,10,45,.55);position:relative;box-shadow:0 .5vmin 1.5vmin rgba(0,0,0,.35)}
+#yolDolgu{position:absolute;left:.5vmin;top:.5vmin;bottom:.5vmin;width:0;border-radius:9vmin;background:linear-gradient(90deg,#ffd24d,#ff6a1a)}
+#yolDino{position:absolute;top:50%;left:0;font-size:min(8vmin,44px);transform:translate(-50%,-52%);filter:drop-shadow(0 1px 2px #000)}
+#yolVolkan{position:absolute;right:-2vmin;top:50%;font-size:min(8vmin,44px);transform:translateY(-52%)}
+#duraklatDugme{position:relative;z-index:5;width:min(11vmin,64px);height:min(11vmin,64px);font-size:min(6vmin,34px);background:linear-gradient(#8a7fff,#5040c8);flex:none}
+#guc{position:absolute;left:2vmin;top:calc(min(18vmin,100px) + 4vmin);width:min(16vmin,92px);height:min(16vmin,92px);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:min(9vmin,52px)}
+#guc.acik{display:flex}
+#guc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--r,#fff) var(--p,100%),rgba(0,0,0,.35) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%)}
+#guc span{position:relative;filter:drop-shadow(0 1px 2px #000)}
+#ipucuOk{position:absolute;left:50%;top:30%;font-size:min(26vmin,170px);transform:translateX(-50%);display:none;animation:yanip .45s steps(2) infinite;filter:drop-shadow(0 .8vmin 1vmin rgba(0,0,0,.6))}
+#ipucuOk.acik{display:block}
+/* volkan sahnesi zaten kızıl: kenar koyu kırmızı + kalın + açık pembe parlak çizgi, sahneye karışmasın */
+#tehlike{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse closest-side,rgba(200,0,30,0) 72%,rgba(200,0,30,.45) 90%,rgba(150,0,20,.9) 100%);
+  box-shadow:inset 0 0 0 min(1.2vmin,8px) rgba(255,70,90,.95),inset 0 0 min(7vmin,45px) min(2vmin,12px) rgba(170,0,25,.9);transition:opacity .25s}
+#ust{z-index:2}
+#tehlike.nabiz{animation:nabiz .6s ease-in-out infinite}
+@keyframes nabiz{50%{filter:brightness(1.6)}}
+@keyframes yanip{0%{opacity:1}100%{opacity:.15}}
+/* duraklat */
+#duraklat{background:rgba(20,5,35,.72);pointer-events:auto}
+#duraklat .sira{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;gap:5vmin;flex-wrap:wrap}
+#duraklat .dugme{width:min(24vmin,150px);height:min(24vmin,150px);font-size:min(13vmin,80px)}
+/* kutlama */
+#kutlama .kutu{position:absolute;left:0;right:0;top:6%;text-align:center;color:#fff}
+#yildizlar{font-size:min(15vmin,96px);letter-spacing:1vmin;filter:drop-shadow(0 1vmin 1vmin rgba(0,0,0,.5))}
+#yildizlar i{font-style:normal;display:inline-block;opacity:0;transform:scale(.2) rotate(-60deg);animation:belir .6s cubic-bezier(.3,1.6,.5,1) forwards}
+#yildizlar i.bos{filter:grayscale(1) brightness(.6)}
+@keyframes belir{to{opacity:1;transform:scale(1) rotate(0)}}
+#yumurtaSay{display:inline-flex;margin-top:0;font-size:min(10vmin,64px);font-weight:900;align-items:center;gap:2vmin;background:rgba(30,10,45,.55);border-radius:9vmin;padding:.5vmin 4vmin;animation:belir .5s .9s backwards}
+#kutlamaDugmeler{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:space-between;padding:0 7%}
+#kutlamaDugmeler .dugme{width:min(22vmin,140px);height:min(22vmin,140px);font-size:min(12vmin,74px)}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.js","three/addons/":"./three/addons/"}}</script>
+<script>if ('serviceWorker' in navigator && !/[?&]test=1/.test(location.search)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</head>
+<body>
+<canvas id="tuval"></canvas>
+<div id="arayuz">
+  <div id="yukleme" class="ekran acik"><div id="kapakArka"></div><div id="kapakOn"></div>
+    <div id="ayakCubuk"><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span></div>
+    <button id="oynat" class="dugme yesil" aria-label="oyna">▶</button>
+  </div>
+  <div id="harita" class="ekran">
+    <div id="haritaUst"><div class="hap">🥚<b id="haritaYumurta">0</b></div></div>
+    <div id="hDuraklar"></div>
+    <button id="haritaOnay" class="dugme yesil" aria-label="tamam">✔</button>
+  </div>
+  <div id="secim" class="ekran">
+    <div id="secUst"><div class="hap">🥚<b id="secToplam">0</b></div></div>
+    <div id="secKilit">🔒 🥚<b id="secKalan">0</b></div>
+    <button id="secSol" class="dugme mavi" aria-label="önceki">◀</button>
+    <button id="secSag" class="dugme mavi" aria-label="sonraki">▶</button>
+    <div id="secNokta"></div>
+    <button id="secimOnay" class="dugme yesil" aria-label="tamam">✔</button>
+    <button id="secGeri" class="dugme turuncu" aria-label="harita">🗺️</button>
+  </div>
+  <div id="yumurtaCik"><div id="yumurtaBuyuk"><i class="k1"></i><i class="k2"></i><i class="k3"></i></div><div id="yumurtaEl">👆</div></div>
+  <div id="kosu" class="ekran">
+    <div id="ust">
+      <div id="sayaclar">
+        <div class="hap">🥚<b id="yumurtaSayi">0</b></div>
+        <div class="hap">⭐<b id="yildizSayi">0</b></div>
+      </div>
+      <div id="yol"><div id="yolDolgu"></div><div id="yolDino">🦖</div><div id="yolVolkan">🌋</div></div>
+      <button id="duraklatDugme" class="dugme" aria-label="duraklat">❚❚</button>
+    </div>
+    <div id="tehlike"></div>
+    <div id="guc"><span id="gucSimge"></span></div>
+    <div id="ipucuOk">⬆️</div>
+    <div id="olmadi">🦖 Olmadı, tekrar dene! 💪</div>
+  </div>
+  <div id="duraklat" class="ekran"><div class="sira">
+    <button id="devamDugme" class="dugme yesil" aria-label="devam">▶</button>
+    <button id="yenidenDugme" class="dugme turuncu" aria-label="yeniden başla">🔄</button>
+    <button id="sesDugme" class="dugme mavi" aria-label="ses">🔊</button>
+  </div></div>
+  <div id="kutlama" class="ekran">
+    <div class="kutu"><div id="yildizlar"></div><div id="yumurtaSay">🥚<span id="yumurtaToplam">0</span></div></div>
+    <div id="kutlamaDugmeler">
+      <button id="tekrarDugme" class="dugme yesil" aria-label="tekrar">🔄</button>
+      <button id="anaDugme" class="dugme mavi" aria-label="ana sayfa">🏠</button>
+    </div>
+  </div>
+</div>
+<div id="uyari"><div class="u1">📶</div><div class="u2" id="uyariYazi">İnternet bağlantısı gerekiyor</div><button class="dugme turuncu" onclick="location.reload()" aria-label="tekrar dene">🔄</button></div>
+<script>
+// oyun yüklenemezse (three.js indirilemedi ya da WebGL yok) sonsuz yükleme yerine uyarı göster
+window.uyariGoster = function (tur) {
+  document.getElementById('uyariYazi').textContent = tur === 'webgl' ? 'Bu cihaz oyunu açamadı' : 'İnternet bağlantısı gerekiyor';
+  document.querySelector('#uyari .u1').textContent = tur === 'webgl' ? '😕' : '📶';
+  document.getElementById('uyari').style.display = 'flex';
+};
+setTimeout(function () { if (!window.oyunYuklendi) window.uyariGoster('ag'); }, 30000);
+</script>
+<script type="module" src="js/oyun.js" onerror="uyariGoster('ag')"></script>
+</body>
+</html>
