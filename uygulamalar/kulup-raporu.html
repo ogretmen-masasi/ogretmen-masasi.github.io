@@ -116,6 +116,9 @@ tr.grup td{background:linear-gradient(90deg,var(--lacivert),var(--lacivert2));co
 .h-plan{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13.5px;margin-bottom:6px}
 .h-plan span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--gri);margin-bottom:1px}
 .hafta textarea{min-height:48px;margin-top:8px}
+.alt-hedef{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:#2E4E6E;background:#e8eef6;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.guvenlik{margin-top:6px;font-size:12px;color:var(--gri)}
+.cok-satir{white-space:pre-line}
 .eylem{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
 .eylem .ipucu{font-size:13px;color:var(--gri)}
 .rapor-kart{margin-top:6px}
@@ -271,11 +274,15 @@ dialog h2{margin:0 0 4px;color:var(--lacivert);font-size:18px}
     <input type="text" id="s_ay" list="ayListe" placeholder="EKİM"><datalist id="ayListe"></datalist>
     <label class="alan" for="s_hafta">Hafta</label>
     <input type="text" id="s_hafta" placeholder="06-10 Ekim">
+    <label class="alan" for="s_alt">Alt Hedef (ör. KD.1, KD.3)</label>
+    <input type="text" id="s_alt">
     <label class="alan" for="s_amac">Amaç</label>
     <textarea id="s_amac"></textarea>
     <label class="alan" for="s_etkinlik">Etkinlik</label>
     <textarea id="s_etkinlik"></textarea>
-    <label class="alan" for="s_gun">Belirli Gün ve Haftalar (virgülle ayırın)</label>
+    <label class="alan" for="s_guv">Güvenlik Önlemleri</label>
+    <textarea id="s_guv" style="min-height:52px"></textarea>
+    <label class="alan" for="s_gun">Belirli Gün ve Haftalar (noktalı virgülle ayırın)</label>
     <textarea id="s_gun" style="min-height:52px"></textarea>
     <div class="alt-satir">
       <button class="btn tehlike" id="s_sil" type="button">🗑️ Sil</button>
@@ -289,44 +296,46 @@ dialog h2{margin:0 0 4px;color:var(--lacivert);font-size:18px}
 <script>
 /* ================= GÖMÜLÜ YILLIK PLAN ================= */
 const GOMULU_PLAN = [
-{"ay":"EYLÜL","hafta":"1. Hafta (14-18 Eylül)","amac":"Kulübün amacının açıklanması","etkinlik":"Kulübün Tanıtılması","belirli_gun":"Uluslararası Temiz Hava Günü"},
-{"ay":"EYLÜL","hafta":"2. Hafta (21-25 Eylül)","amac":"Kulübün amacının açıklanması","etkinlik":"Kulübün Tanıtılması","belirli_gun":"İlköğretim Haftası, Mevlid-i Nebî Haftası, Öğrenciler Günü, Gaziler Günü"},
-{"ay":"EYLÜL","hafta":"3. Hafta (28 Eylül - 02 Ekim)","amac":"Kulüp iç tüzüğünün hazırlanması Yönetim kurulunun ve denetleme kurulunun seçilmesi Yapılacak çalışmaların tespiti","etkinlik":"Kulüp iç tüzüğü ve Kulüp çalışma programının hazırlanması. Yönetim kurulunun seçilmesi Denetleme kurulunun seçilmesi","belirli_gun":""},
-{"ay":"EKIM","hafta":"4. Hafta (05-09 Ekim)","amac":"Kütüphanenin tanıtılması ve kitapların gözden geçirilmesi","etkinlik":"Kütüphanenin tanıtılması ve kitapların gözden geçirilmesi","belirli_gun":"Disleksi Haftası, Dünya Disleksi Günü"},
-{"ay":"EKIM","hafta":"5. Hafta (12-16 Ekim)","amac":"Kütüphanenin tanıtılması ve kitapların gözden geçirilmesi","etkinlik":"Kütüphanenin tanıtılması ve kitapların gözden geçirilmesi","belirli_gun":"Ahilik Kültürü Haftası"},
-{"ay":"EKIM","hafta":"6. Hafta (19-23 Ekim)","amac":"Kütüphanenin açık bulunacağı zamanların tespitinin yapılması","etkinlik":"Kütüphanenin açık bulunacağı zamanların tespitinin yapılması","belirli_gun":""},
-{"ay":"EKIM","hafta":"7. Hafta (26-30 Ekim)","amac":"Kütüphanenin açık bulunacağı zamanların tespitinin yapılması","etkinlik":"Kütüphanenin açık bulunacağı zamanların tespitinin yapılması","belirli_gun":"Cumhuriyet Bayramı, Kızılay Haftası"},
-{"ay":"KASIM","hafta":"8. Hafta (02-06 Kasım)","amac":"Okul kitaplığının eğitim-öğretimdeki yerinin ve öneminin anlatılması","etkinlik":"Okul kitaplığının eğitim-öğretimdeki yerinin ve öneminin anlatılması","belirli_gun":"Organ Bağışı ve Nakli Haftası, Lösemili Çocuklar Haftası"},
-{"ay":"KASIM","hafta":"9. Hafta (09-13 Kasım)","amac":"tatürk’ü Anma Haftası çalışmalarının yapılması","etkinlik":"tatürk’ü Anma Haftası çalışmalarının yapılması","belirli_gun":""},
-{"ay":"KASIM","hafta":"10. Hafta (23-27 Kasım)","amac":"Öğretmenler gününün anlam ve önemini kavrayabilme.","etkinlik":"Öğretmenler gününün anlam ve önemini kavrayabilme.","belirli_gun":"Öğretmenler Günü, Ağız ve Diş Sağlığı Haftası"},
-{"ay":"KASIM","hafta":"11. Hafta (30 Kasım - 04 Aralık)","amac":"Kitap okuma alışkanlığı kazandırma çalışmalarının planlanması.","etkinlik":"Kitap okuma alışkanlığı kazandırma çalışmalarının planlanması.","belirli_gun":"Dünya Engelliler Günü, Dünya Madenciler Günü, Türk Kadınına Seçme ve Seçilme Hakkının Verilişi"},
-{"ay":"ARALIK","hafta":"12. Hafta (07-11 Aralık)","amac":"Kütüphaneyi zenginleştirme çalışmaları yapılması","etkinlik":"Kütüphaneyi zenginleştirme çalışmaları yapılması","belirli_gun":"İnsan Hakları ve Demokrasi Haftası"},
-{"ay":"ARALIK","hafta":"13. Hafta (14-18 Aralık)","amac":"Bilgi Kaynakları ve Türleri konulu çalışmalar yapılması","etkinlik":"Bilgi Kaynakları ve Türleri konulu çalışmalar yapılması","belirli_gun":"Mevlana Haftası, Tutum, Yatırım ve Türk Malları Haftası"},
-{"ay":"ARALIK","hafta":"14. Hafta (21-25 Aralık)","amac":"Kütüphane içerisinde, “Tavsiye Edilen Kitaplar” köşesi oluşturulması","etkinlik":"Kütüphane içerisinde, “Tavsiye Edilen Kitaplar” köşesi oluşturulması","belirli_gun":""},
-{"ay":"ARALIK","hafta":"15. Hafta (28 Aralık - 01 Ocak)","amac":"Bilgi merkezleri konusunda çalışmalar yapılması","etkinlik":"Bilgi merkezleri konusunda çalışmalar yapılması","belirli_gun":"Mehmet Akif Ersoy'u Anma Haftası"},
-{"ay":"OCAK","hafta":"16. Hafta (04-08 Ocak)","amac":"Halk ve okul kütüphanelerinin tanıtılması","etkinlik":"Halk ve okul kütüphanelerinin tanıtılması","belirli_gun":""},
-{"ay":"OCAK","hafta":"17. Hafta (11-15 Ocak)","amac":"1. Dönem Değerlendirilmesi","etkinlik":"1. Dönemde yapılan çalışmaların değerlendirilmesi.","belirli_gun":"Enerji Tasarrufu Haftası"},
-{"ay":"OCAK","hafta":"18. Hafta (18-22 Ocak)","amac":"İkinci dönem yapılacak çalışmaların gözden geçirilmesi","etkinlik":"İkinci dönem yapılacak çalışmaların gözden geçirilmesi","belirli_gun":""},
-{"ay":"ŞUBAT","hafta":"19. Hafta (08-12 Şubat)","amac":"Arşivler hakkında bilgi verilmesi, araştırmalar yapılması","etkinlik":"Arşivler hakkında bilgi verilmesi, araştırmalar yapılması","belirli_gun":""},
-{"ay":"ŞUBAT","hafta":"20. Hafta (15-19 Şubat)","amac":"Yaşam boyu öğrenme sürecinde okuma alışkanlığının önemi konulu sunum","etkinlik":"Yaşam boyu öğrenme sürecinde okuma alışkanlığının önemi konulu sunum","belirli_gun":""},
-{"ay":"ŞUBAT","hafta":"21. Hafta (22-26 Şubat)","amac":"İstiklâl Marşı’nın Kabulü ve Mehmet Akif ERSOY’u Anma Günü nedeniyle program, okul panosu ve kütüphane çalışmaları hazırlanması","etkinlik":"İstiklâl Marşı’nın Kabulü ve Mehmet Akif ERSOY’u Anma Günü nedeniyle program, okul panosu ve kütüphane çalışmaları hazırlanması","belirli_gun":""},
-{"ay":"MART","hafta":"22. Hafta (01-05 Mart)","amac":"Kütüphaneler Haftası ile ilgili kitap sergisi hazırlanması","etkinlik":"Kütüphaneler Haftası ile ilgili kitap sergisi hazırlanması","belirli_gun":"Vergi Haftası, Yeşilay Haftası"},
-{"ay":"MART","hafta":"23. Hafta (15-19 Mart)","amac":"Bilgi merkezlerinde yürütülen işlemlerin tanıtılması","etkinlik":"Bilgi merkezlerinde yürütülen işlemlerin tanıtılması","belirli_gun":"Bilim ve Teknoloji Haftası, İstiklâl Marşı'nın Kabulü ve Mehmet Akif Ersoy'u Anma Günü"},
-{"ay":"MART","hafta":"24. Hafta (22-26 Mart)","amac":"Kütüphane düzenleme çalışmaları","etkinlik":"Kütüphane düzenleme çalışmaları","belirli_gun":"Orman Haftası, Dünya Tiyatrolar Günü"},
-{"ay":"MART","hafta":"25. Hafta (29 Mart - 02 Nisan)","amac":"Kütüphane düzenleme çalışmaları","etkinlik":"Kütüphane düzenleme çalışmaları","belirli_gun":"Kütüphaneler Haftası, Kanser Haftası, Dünya Otizm Farkındalık Günü"},
-{"ay":"NISAN","hafta":"26. Hafta (05-09 Nisan)","amac":"Atatürk’ün okumaya verdiği önem ve okuduğu kitaplar","etkinlik":"Atatürk’ün okumaya verdiği önem ve okuduğu kitaplar","belirli_gun":"Kanser Haftası, Dünya Sağlık Günün/Dünya Sağlık Haftası, Kişisel Verileri Koruma Günü"},
-{"ay":"NISAN","hafta":"27. Hafta (12-16 Nisan)","amac":"Okuma alışkanlığının, genç bireylerin kişisel gelişimine katkılarının kavratılması","etkinlik":"Okuma alışkanlığının, genç bireylerin kişisel gelişimine katkılarının kavratılması","belirli_gun":"Turizm Haftası"},
-{"ay":"NISAN","hafta":"28. Hafta (19-23 Nisan)","amac":"Okuma alışkanlığının, genç bireylerin kişisel gelişimine katkılarının kavratılması","etkinlik":"Okuma alışkanlığının, genç bireylerin kişisel gelişimine katkılarının kavratılması","belirli_gun":"Ulusal Egemenlik ve Çocuk Bayramı"},
-{"ay":"NISAN","hafta":"29. Hafta (26-30 Nisan)","amac":"Üst Eğitim Kurumlarının “Kütüphanecilik” bölümünün tanıtılması","etkinlik":"Üst Eğitim Kurumlarının “Kütüphanecilik” bölümünün tanıtılması","belirli_gun":"Kût'ül Amâre Zaferi"},
-{"ay":"MAYIS","hafta":"30. Hafta (03-07 Mayıs)","amac":"Boş zamanları kitap okuma ile değerlendirme alışkanlığının kazandırılması. Kitap okumanın başarılı olmadaki etkisini kavratmak.","etkinlik":"Kitap okuma kampanyasının düzenlenmesi. Ders çalışma ve sınavlarda başarılı olmada kitap okumanın yararlarının belirtilmesi.","belirli_gun":"Bilişim Haftası, Trafik ve İlkyardım Haftası, İş Sağlığı ve Güvenliği Haftası"},
-{"ay":"MAYIS","hafta":"31. Hafta (10-14 Mayıs)","amac":"Kütüphanecilik hakkında bilgilendirme.","etkinlik":"Ülkemizdeki Kütüphanecilik durumunun öğrencilere aktarılması.","belirli_gun":"Engelliler Haftası, Vakıflar Haftası"},
-{"ay":"MAYIS","hafta":"32. Hafta (17-21 Mayıs)","amac":"Yıl boyunca yapılan etkinliklerin değerlendirilmesi.","etkinlik":"Yıl sonu faaliyet raporunun hazırlanması.","belirli_gun":"Müzeler Haftası, Atatürk'ü Anma ve Gençlik ve Spor Bayramı"},
-{"ay":"MAYIS","hafta":"33. Hafta (24-28 Mayıs)","amac":"Yıl boyunca yapılan etkinliklerin değerlendirilmesi.","etkinlik":"Yıl sonu faaliyet raporunun hazırlanması.","belirli_gun":""},
-{"ay":"MAYIS","hafta":"34. Hafta (31 Mayıs - 04 Haziran)","amac":"Yıl boyunca yapılan etkinliklerin değerlendirilmesi.","etkinlik":"Yıl sonu faaliyet raporunun hazırlanması.","belirli_gun":""},
-{"ay":"HAZIRAN","hafta":"35. Hafta (07-11 Haziran)","amac":"Yıl boyunca yapılan etkinliklerin değerlendirilmesi.","etkinlik":"Yıl sonu faaliyet raporunun hazırlanması.","belirli_gun":""},
-{"ay":"HAZIRAN","hafta":"36. Hafta (14-18 Haziran)","amac":"Yıl boyunca yapılan etkinliklerin değerlendirilmesi.","etkinlik":"Yıl sonu faaliyet raporunun hazırlanması.","belirli_gun":""},
-{"ay":"HAZIRAN","hafta":"37. Hafta (21-25 Haziran)","amac":"Etkinlik Haftası","etkinlik":"Etkinlik Haftası","belirli_gun":""}
+{"ay": "EYLÜL", "hafta": "1. Hafta – 14-18 Eylül", "alt_hedef": "KD.1", "amac": "Kulübün amacını ve çalışma ilkelerini tanıtmak; okul yayıncılığı, okuma kültürü ve doğru bilgiyle üretilen özgün eserlerin önemini kavratmak.", "etkinlik": "• Sosyal Etkinlik Modülü'nden kulüp ve öğrenci bilgilerinin alınması\n• Kulübe seçilen öğrencilerin belirlenmesi ve modüle işlenmesi\n• Danışman öğretmen tarafından kulübün tanıtılması\n• Kulüp yönetim kurulu seçimi ve görev dağılımı (başkan, başkan yardımcısı, sekreter)", "guvenlik": "Kulüp toplantıları danışman öğretmen gözetiminde yapılır; öğrenci bilgileri modüle işlenirken kişisel verilerin korunmasına ilişkin mevzuata uyulur.", "belirli_gun": "15 Temmuz Demokrasi ve Millî Birlik Günü"},
+{"ay": "EYLÜL", "hafta": "2. Hafta – 21-25 Eylül", "alt_hedef": "KD.1", "amac": "Kulübün çalışma alanını ve yayıncılığın temel kavramlarını okul yayınının kültürel aktarımdaki rolüyle birlikte kavratmak.", "etkinlik": "• Kulüp yıllık çalışma planının üyelerin katılımıyla hazırlanması\n• Sosyal Etkinlikler Kurulunca kulüple ilişkilendirilen etkinliklerin (belirli gün ve haftalar, millî bayramlar, protokol etkinlikleri) plana yansıtılması\n• Kulüp tanıtım ve etkinlik panosunun hazırlanması; çalışmaların okul web sayfasında paylaşılması\n• Kulübün çalışma alanını tanıtan açılış etkinliği yapılacak; öğrenciler getirdikleri dergi ve gazete örneklerini inceleyerek manşet, haber, köşe yazısı, röportaj ve künye bölümlerini ayırt edecek. İnceleme sonuçları kulüp panosunda bir yayın haritası olarak düzenlenecek.", "guvenlik": "Kulüp toplantıları danışman öğretmen gözetiminde yapılır; öğrenci bilgileri modüle işlenirken kişisel verilerin korunmasına ilişkin mevzuata uyulur.", "belirli_gun": "İlköğretim Haftası (Eylül ayının 3. haftası)"},
+{"ay": "EYLÜL", "hafta": "3. Hafta – 28 Eylül - 02 Ekim", "alt_hedef": "KD.1", "amac": "Yayın kurulu iş bölümünü ve her görevin yayın sürecindeki sorumluluğunu kavratmak.", "etkinlik": "Kulüp içinde yayın kurulu oluşturulacak; yazı işleri, röportaj, redaksiyon, tasarım, fotoğraf ve arşiv görevleri öğrencilerin ilgi alanlarına göre paylaştırılacak. Her görevin ne yaptığını anlatan kısa görev kartları hazırlanarak kulüp panosuna asılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "EKİM", "hafta": "4. Hafta – 05-09 Ekim", "alt_hedef": "KD.5", "amac": "Yıl içinde çıkarılacak yayın için bölüm şeması ve teslim aşamaları belirleyerek planlama becerisi geliştirmek.", "etkinlik": "Yıl içinde en az bir sayı çıkarılacak okul dergisi veya bülteni için yayın planı hazırlanacak; sabit bölümler, köşeler, sayfa sayısı ve teslim aşamaları belirlenecek. Taslak bölüm şeması kulüp dosyasına işlenecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Hayvanları Koruma Günü (4 Ekim)"},
+{"ay": "EKİM", "hafta": "5. Hafta – 12-16 Ekim", "alt_hedef": "KD.1", "amac": "Temel yazı türlerinin amaç, bakış açısı ve üslup farklarını örnekler üzerinden öğretmek.", "etkinlik": "Haber, köşe yazısı, deneme, söyleşi ve eleştiri türlerinden kısa örnek metinler okunacak; her tür için dil, bakış açısı ve kurgu farkları ortak bir tabloya işlenecek. Öğrenciler seçtikleri türden birer paragraf yazarak örnekleri eşleştirecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "EKİM", "hafta": "6. Hafta – 19-23 Ekim", "alt_hedef": "KD.1", "amac": "Haber metninin yapısını ve 5N1K sorularıyla doğru bilgi aktarımını öğretmek.", "etkinlik": "Haber yazımı atölyesi düzenlenecek; okul içinden kurgusal bir olay verilerek öğrencilerden 5N1K sorularına göre kısa haber metni yazmaları istenecek. Metinler eşli okumayla karşılaştırılarak başlık ve spot cümle denemeleri yapılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "EKİM", "hafta": "7. Hafta – 26-30 Ekim", "alt_hedef": "KD.5", "amac": "Röportaj öncesi araştırma yapma ve açık uçlu soru hazırlama becerisi geliştirmek.", "etkinlik": "Röportaj atölyesi yapılacak; güçlü ve zayıf soru örnekleri karşılaştırılacak. Öğrenciler okul içinde görüşecekleri kişiler için konu başlığı belirleyip açık uçlu soru listesi hazırlayacak, eşli provalarla sorular gözden geçirilecek.", "guvenlik": "Görüşme ve anket çalışmalarında katılımcı bilgilendirilir, katılım gönüllüdür; toplanan veriler isimsiz değerlendirilir.", "belirli_gun": "29 Ekim Cumhuriyet Bayramı; Kızılay Haftası (29 Ekim-4 Kasım)"},
+{"ay": "KASIM", "hafta": "8. Hafta – 02-06 Kasım", "alt_hedef": "KD.5", "amac": "Hazırlanan sorularla görüşme yapıp görüşme notlarını okunabilir bir metne dönüştürme becerisi geliştirmek.", "etkinlik": "Gruplar okul içinde belirledikleri kişilerle kısa görüşmeler yapacak; alınan notlar soru-cevap düzeninde metne dönüştürülecek. Her grup röportajında en çarpıcı bulduğu cevabı kulüp saatinde paylaşacak.", "guvenlik": "Görüşme ve anket çalışmalarında katılımcı bilgilendirilir, katılım gönüllüdür; toplanan veriler isimsiz değerlendirilir.", "belirli_gun": "Lösemili Çocuklar Haftası (2-8 Kasım); Organ Bağışı ve Nakli Haftası (3-9 Kasım)"},
+{"ay": "KASIM", "hafta": "9. Hafta – 09-13 Kasım", "alt_hedef": "KD.4", "amac": "Bilginin kaynağını sorgulama alışkanlığını ve yanlış bilginin toplumsal güvene etkisini kavratmak.", "etkinlik": "Doğru bilgi atölyesi düzenlenecek; öğrencilere karışık biçimde doğru ve yanlış bilgi kartları verilerek kaynak, zaman ve yayıncı bilgisi üzerinden doğrulama adımları uygulanacak. Elde edilen adımlar yazı öncesi kullanılacak kısa bir kontrol listesine dönüştürülecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Atatürk Haftası (10-16 Kasım)"},
+{"ay": "KASIM", "hafta": "11. Hafta – 23-27 Kasım", "alt_hedef": "KD.4", "amac": "Yayın etiği ilkelerini belirleyerek yazarken başkasının hakkını gözetme sorumluluğunu geliştirmek.", "etkinlik": "Kulüp üyeleriyle birlikte kısa bir yayın etiği ilkeleri metni hazırlanacak; alıntı gösterme, izin alma, mahremiyete saygı, düzeltme hakkı ve nezaket dili maddeleri tartışılarak yazılacak. Metin kulüp panosunda ve yayın dosyasının ilk sayfasında yer alacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Dünya Çocuk Hakları Günü (20 Kasım); Öğretmenler Günü (24 Kasım)"},
+{"ay": "ARALIK", "hafta": "12. Hafta – 30 Kasım - 04 Aralık", "alt_hedef": "KD.1, KD.3", "amac": "Okul kütüphanesini tanıtarak okuma kültürünün kültürel aktarımdaki yerini kavratmak.", "etkinlik": "Okul kütüphanesi birlikte gezilecek; raf düzeni, sınıflama ve kaynak arama yolları tanıtılacak. Öğrenciler ilgi alanlarına göre seçtikleri kitapları kısa notlarla tanıttığı bir okuma rafı köşesi oluşturacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Dünya Engelliler Günü (3 Aralık)"},
+{"ay": "ARALIK", "hafta": "13. Hafta – 07-11 Aralık", "alt_hedef": "KD.3", "amac": "Okuma halkası düzenini ve metin üzerine birlikte konuşma adabını öğretmek.", "etkinlik": "Kulüp içinde okuma halkaları kurulacak; her halka ortak okuyacağı kitabı veya kısa metni seçecek. Söz alma sırası, dinleme adabı ve görüş bildirme ölçüsü üzerine ortak bir halka sözleşmesi yazılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "İnsan Hakları ve Demokrasi Haftası (10 Aralık haftası)"},
+{"ay": "ARALIK", "hafta": "14. Hafta – 14-18 Aralık", "alt_hedef": "KD.3", "amac": "Okunan metin üzerine gerekçeli görüş bildirme ve akran görüşünü dinleme becerisi geliştirmek.", "etkinlik": "Okuma halkalarının ilk oturumu yapılacak; her öğrenci metinden altını çizdiği bir bölümü gerekçesiyle paylaşacak. Oturum sonunda halka sözcüsü tartışmanın özetini kısa bir not hâline getirecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Tutum, Yatırım ve Türk Malları Haftası (12-18 Aralık)"},
+{"ay": "ARALIK", "hafta": "15. Hafta – 21-25 Aralık", "alt_hedef": "KD.5", "amac": "Okunan kitabı görsel ve metinsel olarak tanıtan özgün bir ürün ortaya koyma becerisi geliştirmek.", "etkinlik": "Kitap tanıtım atölyesi yapılacak; öğrenciler okudukları kitap için tanıtım kartı veya afiş tasarlayacak. Başlık, kısa tanıtım cümlesi, seçme alıntı ve görsel düzeni birlikte kurgulanacak; çalışmalar kulüp panosunda sergilenecek.", "guvenlik": "Sergi ve pano çalışmalarında sergileme alanı geçiş yollarını kapatmayacak şekilde düzenlenir; panolar ve stantlar sabitlenir.", "belirli_gun": ""},
+{"ay": "OCAK", "hafta": "16. Hafta – 28 Aralık - 01 Ocak", "alt_hedef": "KD.5", "amac": "İlk sayı için üretilen metinleri bölümlere yerleştirerek içerik bütünlüğü sağlamak.", "etkinlik": "İlk dergi veya bülten sayısının içerik derlemesi yapılacak; haber, röportaj, kitap tanıtımı ve köşe yazıları planlanan bölümlere yerleştirilecek. Eksik kalan bölümler için görev ve teslim sırası belirlenecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "OCAK", "hafta": "17. Hafta – 04-08 Ocak", "alt_hedef": "KD.5", "amac": "Yazım, noktalama ve anlatım düzeltmeleriyle metni yayına hazır hâle getirme becerisi geliştirmek.", "etkinlik": "Redaksiyon atölyesi düzenlenecek; metinler eşli okumayla yazım, noktalama, anlatım ve tutarlılık yönünden denetlenecek. Ortak düzeltme işaretleri belirlenerek her metin için kısa bir editör notu yazılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Enerji Tasarrufu Haftası (Ocak ayının 2. haftası)"},
+{"ay": "OCAK", "hafta": "18. Hafta – 11-15 Ocak", "alt_hedef": "KD.5", "amac": "Sayfa düzeni, başlık hiyerarşisi ve kapak tasarımında estetik ölçüyü gözetme becerisi geliştirmek.", "etkinlik": "Sayfa tasarımı ve kapak atölyesi yapılacak; sütun düzeni, başlık büyüklükleri, görsel yerleşimi ve boşluk kullanımı örneklerle karşılaştırılacak. Kapak için birkaç taslak hazırlanıp kulüp oylamasıyla biri seçilecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "OCAK", "hafta": "19. Hafta – 18-22 Ocak", "alt_hedef": "KD.5, KD.1", "amac": "İlk sayıyı okul içinde paylaşarak yayın emeğinin görünür olmasını sağlamak.", "etkinlik": "İlk dergi veya bülten sayısı tamamlanarak sınıflarda ve kulüp panosunda paylaşılacak. Birinci dönem çalışmalarının değerlendirilmesi ve ikinci dönem takviminin gözden geçirilmesi. Okuyucu görüşleri bir geri bildirim kutusunda toplanacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "ŞUBAT", "hafta": "22. Hafta – 08-12 Şubat", "alt_hedef": "KD.3", "amac": "Sesli yayın akışı kurgulama ve kulüp içinde görev paylaşımı becerisi geliştirmek.", "etkinlik": "Okul radyosu veya podcast çalışması başlatılacak; yayın akışı taslağı hazırlanarak anons, söyleşi, kitap köşesi ve müzik aralarının süreleri belirlenecek. Sunucu, metin yazarı ve kayıt sorumlusu görevleri paylaştırılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "ŞUBAT", "hafta": "23. Hafta – 15-19 Şubat", "alt_hedef": "KD.3", "amac": "Sesli yayın için konuşma diline uygun metin yazma ve vurgulu okuma becerisi geliştirmek.", "etkinlik": "Yayın metinleri yazılacak; yazılı dil ile konuşma dili arasındaki fark üzerinde çalışılacak. Öğrenciler metinlerini vurgu, tonlama ve duraklara dikkat ederek yüksek sesle prova edecek ve birbirlerine geri bildirim verecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "ŞUBAT", "hafta": "24. Hafta – 22-26 Şubat", "alt_hedef": "KD.3", "amac": "Hazırlanan sesli yayını kaydedip dinleyiciye ulaştırma sorumluluğunu geliştirmek.", "etkinlik": "İlk sesli yayın kaydedilecek veya okul içi duyuru sisteminden sunulacak; yayın sonunda kayıt birlikte dinlenerek akıcılık, süre ve anlaşılırlık yönünden değerlendirme yapılacak.", "guvenlik": "Çekim çalışmalarında kadraja giren kişilerin izni alınır; kayıtlar kulüp çalışması dışında kullanılmaz.", "belirli_gun": "Sivil Savunma Günü (28 Şubat)"},
+{"ay": "MART", "hafta": "25. Hafta – 01-05 Mart", "alt_hedef": "KD.3, KD.1", "amac": "Sözlü kültür ürünlerinin aktarımını sesli yayın köşesine dönüştürme becerisi geliştirmek.", "etkinlik": "Sesli yayın için sözlü kültür köşesi kurgulanacak; atasözü, deyim, bilmece, masal ve türkü örnekleri derlenerek kısa anlatımlarla sunulacak. Derlenen örnekler kulüp arşiv dosyasına da işlenecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Yeşilay Haftası (1-7 Mart); Dünya Kadınlar Günü (8 Mart)"},
+{"ay": "MART", "hafta": "27. Hafta – 15-19 Mart", "alt_hedef": "KD.3", "amac": "Kuşaklar arası aktarımı söyleşi yöntemiyle kayda geçirme becerisi geliştirmek.", "etkinlik": "Sözlü tarih söyleşisi hazırlığı yapılacak; öğrenciler aile büyüklerinden ve yakın çevrelerinden derleyecekleri gelenek, meslek, çocuk oyunu ve yemek anlatıları için soru formu hazırlayacak.", "guvenlik": "Görüşme ve anket çalışmalarında katılımcı bilgilendirilir, katılım gönüllüdür; toplanan veriler isimsiz değerlendirilir.", "belirli_gun": "İstiklâl Marşı'nın Kabulü (12 Mart); Bilim ve Teknoloji Haftası (8-14 Mart); Çanakkale Zaferi (18 Mart)"},
+{"ay": "MART", "hafta": "28. Hafta – 22-26 Mart", "alt_hedef": "KD.3", "amac": "Geleneksel bilgi ve el emeğini aktaran kişilerin anlatılarını derleme becerisi geliştirmek.", "etkinlik": "Derlenen anlatılar kulüp saatinde paylaşılacak; geleneksel bir el sanatını veya yöresel bir bilgiyi aktaran bir büyüğün kulüp saatine konuk olduğu söyleşi planlanabilir. Görüşme notları yazıya geçirilecek.", "guvenlik": "Görüşme ve anket çalışmalarında katılımcı bilgilendirilir, katılım gönüllüdür; toplanan veriler isimsiz değerlendirilir.", "belirli_gun": "Orman Haftası (21-26 Mart); Dünya Su Günü (22 Mart); Kütüphaneler Haftası"},
+{"ay": "MART", "hafta": "29. Hafta – 29 Mart - 02 Nisan", "alt_hedef": "KD.3", "amac": "Derlenen anlatıları söyleşi metnine dönüştürüp yayına hazır bir dosya oluşturma becerisi geliştirmek.", "etkinlik": "Derleme notları söyleşi metni biçiminde yazılacak; anlatıcının kendi sesi korunarak giriş, görüşme ve sonuç bölümleri kurgulanacak. Metinler bir sözlü kültür dosyası hâlinde toplanarak ikinci sayı için ayrılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Dünya Tiyatrolar Günü (27 Mart); Dünya Otizm Farkındalık Günü (2 Nisan)"},
+{"ay": "NİSAN", "hafta": "30. Hafta – 05-09 Nisan", "alt_hedef": "KD.2", "amac": "Yakın çevredeki kültür varlıklarını haber ve fotoğraf diliyle belgeleme becerisi geliştirmek.", "etkinlik": "Yakın çevredeki tarihî yapı ve kültür varlıkları için belgeleme planı hazırlanacak; hangi yapının hangi açıdan fotoğraflanacağı ve hangi bilgilerin toplanacağı belirlenecek. Yapıların yerinde gözlemlendiği kısa bir çevre incelemesi planlanabilir.", "guvenlik": "Okul dışı çalışmalarda veli izin belgesi alınır; güzergâh, süre ve grup düzeni önceden belirlenir, öğrenciler grup hâlinde hareket eder.", "belirli_gun": "Dünya Sağlık Günü (7 Nisan)"},
+{"ay": "NİSAN", "hafta": "31. Hafta – 12-16 Nisan", "alt_hedef": "KD.2, KD.5", "amac": "Görsel ve metni birlikte kullanarak kültür varlığını tanıtan foto-haber sayfası hazırlama becerisi geliştirmek.", "etkinlik": "Toplanan fotoğraf ve bilgilerle foto-haber sayfaları hazırlanacak; her fotoğrafa açıklayıcı altyazı ve kısa tanıtım metni yazılacak. Sayfalar kulüp panosunda sergilenip ikinci sayıya alınacak.", "guvenlik": "Sergi ve pano çalışmalarında sergileme alanı geçiş yollarını kapatmayacak şekilde düzenlenir; panolar ve stantlar sabitlenir.", "belirli_gun": ""},
+{"ay": "NİSAN", "hafta": "32. Hafta – 19-23 Nisan", "alt_hedef": "KD.5", "amac": "Kendi bakış açısını deneme türünde özgün bir metne dönüştürme becerisi geliştirmek.", "etkinlik": "Deneme atölyesi yapılacak; öğrenciler kültürel bir kavramdan veya kişisel bir gözlemden yola çıkarak kısa deneme yazacak. Metinler halka düzeninde okunup dil ve düşünce akışı üzerine geri bildirim alınacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı"},
+{"ay": "NİSAN", "hafta": "33. Hafta – 26-30 Nisan", "alt_hedef": "KD.5", "amac": "Bir eseri gerekçeli ve ölçülü biçimde değerlendiren eleştiri metni yazmayı öğretmek.", "etkinlik": "Eleştiri atölyesi düzenlenecek; okunan bir kitap veya izlenen kısa bir yapım üzerine gerekçeli değerlendirme metinleri yazılacak. Övgü ve yerginin ölçüsü, dayanak gösterme ve nezaket dili örnekler üzerinden tartışılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "29 Nisan Kût'ül Amâre Zaferi; 1 Mayıs Emek ve Dayanışma Günü"},
+{"ay": "MAYIS", "hafta": "34. Hafta – 03-07 Mayıs", "alt_hedef": "KD.5", "amac": "Okul genelinden içerik toplayarak yayını ortak bir ürüne dönüştürme sorumluluğunu geliştirmek.", "etkinlik": "İkinci sayı için okul genelinde yazı ve görsel çağrısı yapılacak; sınıflara teslim kutuları ve kısa yazım ölçütleri duyurulacak. Gelen içerikler bölümlere göre ayrılarak değerlendirme listesine işlenecek.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Bilişim Haftası (Mayıs ayının ilk haftası); Anneler Günü"},
+{"ay": "MAYIS", "hafta": "35. Hafta – 10-14 Mayıs", "alt_hedef": "KD.5", "amac": "Gelen içerikleri düzeltip sayfa düzenine yerleştirerek yayına hazırlama becerisi geliştirmek.", "etkinlik": "İkinci sayının redaksiyonu yapılacak; metinler yazım ve anlatım yönünden düzeltilip sayfa düzenine yerleştirilecek. Kapak ve bölüm başlıkları için taslaklar hazırlanacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "Engelliler Haftası (10-16 Mayıs)"},
+{"ay": "MAYIS", "hafta": "36. Hafta – 20-21 Mayıs", "alt_hedef": "KD.1", "amac": "Yayın künyesinin bölümlerini ve arşiv kaydının yayın sürekliliğine katkısını kavratmak.", "etkinlik": "Kısa bir künye çalışması yapılacak; sayı numarası, yayın kurulu, görev dağılımı ve iletişim bölümleri düzenlenecek. Kulüp arşiv klasörü gözden geçirilerek eksik kayıtlar tamamlanacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": "19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı"},
+{"ay": "MAYIS", "hafta": "37. Hafta – 24-28 Mayıs", "alt_hedef": "KD.5", "amac": "Tamamlanan sayıyı okul içinde paylaşarak üretilen eserin görünür olmasını sağlamak.", "etkinlik": "İkinci dergi veya bülten sayısı tamamlanarak sınıflarda ve kulüp panosunda paylaşılacak; sayının dijital kopyası okul içi paylaşım için düzenlenecek. Okuyucu görüşleri kısa bir anketle toplanacak.", "guvenlik": "Görüşme ve anket çalışmalarında katılımcı bilgilendirilir, katılım gönüllüdür; toplanan veriler isimsiz değerlendirilir. Dijital çalışmalarda okulca uygun görülen araçlar kullanılır; kişisel bilgi paylaşılmaz, paylaşımlar okul yönetiminin bilgisi dâhilinde yapılır.", "belirli_gun": "İstanbul'un Fethi (29 Mayıs)"},
+{"ay": "HAZİRAN", "hafta": "38. Hafta – 31 Mayıs - 04 Haziran", "alt_hedef": "KD.5", "amac": "Yıl boyunca üretilen yayın ürünlerini sergi düzeninde bir araya getirme becerisi geliştirmek.", "etkinlik": "Yıl sonu yayın sergisi hazırlığı yapılacak; dergi sayıları, tanıtım afişleri, foto-haber sayfaları, röportaj ve söyleşi metinleri ile sesli yayın kayıtları bir araya getirilecek. Sergi alanı planı ve tanıtım afişi hazırlanacak.", "guvenlik": "Sergi ve pano çalışmalarında sergileme alanı geçiş yollarını kapatmayacak şekilde düzenlenir; panolar ve stantlar sabitlenir.", "belirli_gun": ""},
+{"ay": "HAZİRAN", "hafta": "39. Hafta – 07-11 Haziran", "alt_hedef": "KD.5", "amac": "Üretilen eserleri izleyiciye sunarak yayın emeğinin paylaşılmasını sağlamak.", "etkinlik": "Yayın sergisi okul içinde açılacak; öğrenciler kendi ürünlerinin başında kısa tanıtım yapacak, sesli yayın kayıtlarından seçkiler dinletilecek. Ziyaretçi görüşleri sergi defterine yazılacak.", "guvenlik": "Sahne ve düzenek çalışmalarında zemin, geçiş yolları ve kablo düzeni kontrol edilir; ışık ve ses bağlantıları öğrenci tarafından kurulmaz. Sergi ve pano çalışmalarında sergileme alanı geçiş yollarını kapatmayacak şekilde düzenlenir; panolar ve stantlar sabitlenir.", "belirli_gun": "Çevre Koruma Haftası (Haziran ayının 2. haftası)"},
+{"ay": "HAZİRAN", "hafta": "40. Hafta – 14-18 Haziran", "alt_hedef": "KD.1, KD.5", "amac": "Yıl boyunca yürütülen yayın çalışmalarını değerlendirip arşivleyerek gelecek yıla aktarılmasını sağlamak.", "etkinlik": "Kulüp yıl sonu değerlendirmesi yapılacak; tüm ürünler tür ve sayı bilgisiyle arşiv dosyasına işlenecek. Gelecek yıl için öneri listesi hazırlanarak kulüp devir notu yazılacak.", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""},
+{"ay": "HAZİRAN", "hafta": "41. Hafta – 21-25 Haziran", "alt_hedef": "", "amac": "Yıl sonu değerlendirmesi", "etkinlik": "• e-Okul Sosyal Etkinlik Modülü'ne işlenen kulüp faaliyetlerinin değerlendirilmesi\n• Kulüp çalışmalarında görev alan öğrencilere katılım/başarı belgesi verilmesi\n• Yıl sonu faaliyet raporunun modül üzerinde hazırlanması\n• Genel kurul toplantısı ve yıl boyunca yapılan etkinliklerin değerlendirilmesi", "guvenlik": "Çalışma sınıf içinde danışman öğretmen gözetiminde yürütülür; etkinlik öncesinde uyulacak kurallar hatırlatılır.", "belirli_gun": ""}
 ];
+/* Kulüp teması ve alt hedefleri (yıllık plandan); rapor isteminde kullanılır. */
+const PLAN_TEMA = "Tema: Kültür Dünyamız (KD). Tema Hedefi: Öğrencilerin millî, manevi ve evrensel kültür değerleri ile kültürel mirası özümsemelerini, bu değerlere yönelik duyarlılık, aidiyet ve koruma bilinci geliştirmelerini sağlamaktır. Alt hedefler: KD.1 Kültürel değerlere yönelik farkındalık; KD.2 Somut kültürel mirasın öğrenilmesi; KD.3 Somut olmayan kültürel mirasın aktarımı; KD.4 Tarihî mirası tanıyarak geçmişle bağ kurma; KD.5 Kültür değerlerinden ilhamla özgün eser üretimi ve sergilenmesi.";
 
 /* ================= SABİTLER ================= */
 const AYAR_K = "tde_kulup_ayarlar";
@@ -340,6 +349,9 @@ const PLAN_ONCEKI_K = "tde_kulup_plan_onceki";
 const SON_YEDEK_K = "tde_kulup_son_yedek";
 const GECIS_BAYRAK_K = "tde_kulup_gecis_v3_belirli_gun";
 const GECIS_YEDEK_K = "tde_kulup_plan_gecis_oncesi";
+const V4_GECIS_K = "tde_kulup_gecis_v4_yayincilik";
+const V4_YEDEK_K = "tde_kulup_plan_v4_oncesi";
+const YENI_KULUP_ADI = "Kültür ve Yayıncılık Kulübü";
 const AYLAR_TR = ["OCAK","ŞUBAT","MART","NİSAN","MAYIS","HAZİRAN","TEMMUZ","AĞUSTOS","EYLÜL","EKİM","KASIM","ARALIK"];
 const MODELLER_RAPOR = ["gemini-2.5-flash","gemini-flash-latest","gemini-2.5-flash-lite","gemini-2.5-pro"];
 const MODELLER_PLAN = ["gemini-2.5-flash","gemini-flash-latest","gemini-2.5-flash-lite"];
@@ -404,7 +416,7 @@ function varsayilanYil(){
   const d = new Date(), y = d.getFullYear(), m = d.getMonth()+1;
   return m >= 9 ? (y + "-" + (y+1)) : ((y-1) + "-" + y);
 }
-function ayarlar(){ return Object.assign({kulup_adi:"Kültür ve Edebiyat Kulübü", yil:varsayilanYil()}, depoOku(AYAR_K, {})); }
+function ayarlar(){ return Object.assign({kulup_adi:YENI_KULUP_ADI, yil:varsayilanYil()}, depoOku(AYAR_K, {})); }
 function plan(){ const p = depoOku(PLAN_K, null); return (Array.isArray(p) && p.length) ? p : GOMULU_PLAN; }
 function metaOku(){ return depoOku(META_K, null); }
 function durumlar(){ return depoOku(DURUM_K, {}); }
@@ -466,7 +478,7 @@ function seciliAyDuzelt(){ const A = aylar(); if(!A.includes(seciliAy)) seciliAy
 
 function chipler(s){
   if(!s) return "";
-  return String(s).split(",").map(x=>x.trim()).filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join("");
+  return String(s).split(/;/.test(String(s)) ? ";" : ",").map(x=>x.trim()).filter(Boolean).map(x=>'<span class="chip">'+esc(x)+'</span>').join("");
 }
 function autoGrow(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
 
@@ -601,7 +613,7 @@ function planCiz(){
     if(filtreAy !== "TUMU" && filtreAy !== ay) return;
     const satirlar = ayHaftalari(ay).filter(r=>{
       if(!q) return true;
-      return trLow([r.hafta, r.amac, r.etkinlik, r.belirli_gun].join(" ")).includes(q);
+      return trLow([r.hafta, r.alt_hedef, r.amac, r.etkinlik, r.guvenlik, r.belirli_gun].join(" ")).includes(q);
     });
     if(!satirlar.length) return;
     const tumu = ayHaftalari(ay);
@@ -615,9 +627,9 @@ function planCiz(){
       const kod = durumKodu(d.yapildi);
       const eksik = !r.amac && !r.etkinlik;
       html += '<tr class="satir '+(eksik?"eksik":"")+'">' +
-        '<td class="c-hafta"><b>'+esc(r.hafta)+'</b></td>' +
+        '<td class="c-hafta"><b>'+esc(r.hafta)+'</b>'+(r.alt_hedef ? '<br><span class="alt-hedef">'+esc(r.alt_hedef)+'</span>' : '')+'</td>' +
         '<td>'+(r.amac ? esc(r.amac) : '<span class="bos">'+(eksik?"Plan boş — düzenleyin":"—")+'</span>')+'</td>' +
-        '<td>'+(r.etkinlik ? esc(r.etkinlik) : '<span class="bos">—</span>')+'</td>' +
+        '<td>'+(r.etkinlik ? '<div class="cok-satir">'+esc(r.etkinlik)+'</div>' : '<span class="bos">—</span>')+(r.guvenlik ? '<div class="guvenlik">🛡 '+esc(r.guvenlik)+'</div>' : '')+'</td>' +
         '<td>'+(chipler(r.belirli_gun) || '<span class="bos">—</span>')+'</td>' +
         '<td><button type="button" class="rozet '+kod+'" data-rapor="'+esc(ay)+'" title="Raporda aç">'+(d.yapildi ? esc(d.yapildi) : "İşaretlenmedi")+'</button></td>' +
         '<td class="c-islem"><button type="button" class="ikon" data-duzenle="'+r._i+'" title="Düzenle">✏️</button></td></tr>';
@@ -632,17 +644,18 @@ function planCiz(){
 function satirDlgAc(idx, ayOn){
   duzenlenenIdx = idx;
   $("#ayListe").innerHTML = aylar().map(a=>'<option value="'+esc(a)+'">').join("");
-  const r = idx >= 0 ? plan()[idx] : {ay: ayOn || "", hafta:"", amac:"", etkinlik:"", belirli_gun:""};
+  const r = idx >= 0 ? plan()[idx] : {ay: ayOn || "", hafta:"", alt_hedef:"", amac:"", etkinlik:"", guvenlik:"", belirli_gun:""};
   $("#satirBaslik").textContent = idx >= 0 ? "Haftayı düzenle" : "Yeni hafta ekle";
   $("#s_ay").value = r.ay || ""; $("#s_hafta").value = r.hafta || "";
   $("#s_amac").value = r.amac || ""; $("#s_etkinlik").value = r.etkinlik || ""; $("#s_gun").value = r.belirli_gun || "";
+  $("#s_alt").value = r.alt_hedef || ""; $("#s_guv").value = r.guvenlik || "";
   $("#s_sil").hidden = idx < 0;
   $("#satirDlg").showModal();
 }
 function satirKaydet(){
   const ay = ayPlanYazimi(trUp($("#s_ay").value)), hafta = $("#s_hafta").value.trim();
   if(!ay || !hafta){ bildir("Ay ve hafta alanları boş olamaz.", "uyari"); return; }
-  const yeni = {ay, hafta, amac:$("#s_amac").value.trim(), etkinlik:$("#s_etkinlik").value.trim(), belirli_gun:$("#s_gun").value.trim()};
+  const yeni = {ay, hafta, alt_hedef:$("#s_alt").value.trim(), amac:$("#s_amac").value.trim(), etkinlik:$("#s_etkinlik").value.trim(), guvenlik:$("#s_guv").value.trim(), belirli_gun:$("#s_gun").value.trim()};
   const rows = plan().map(r=>Object.assign({}, r));
   if(duzenlenenIdx >= 0){
     const eski = rows[duzenlenenIdx];
@@ -716,10 +729,10 @@ function haftalarCiz(){
   $("#haftalar").innerHTML = hs.map(h=>{
     const d = D[dKey(h)] || {}, kod = durumKodu(d.yapildi);
     return '<article class="hafta '+(kod==="belirsiz"?"":kod)+'" data-key="'+esc(dKey(h))+'">' +
-      '<div class="h-ust"><div class="h-ad">'+esc(h.hafta)+'</div><div class="seg">' +
+      '<div class="h-ust"><div class="h-ad">'+esc(h.hafta)+(h.alt_hedef ? ' <span class="alt-hedef">'+esc(h.alt_hedef)+'</span>' : '')+'</div><div class="seg">' +
       DURUMLAR.map(s=>'<button type="button" class="seg-b '+(d.yapildi===s?"on "+durumKodu(s):"")+'" data-set="'+s+'">'+s+'</button>').join("") +
       '</div></div>' +
-      '<div class="h-plan"><div><span>Planlanan amaç</span>'+(h.amac?esc(h.amac):'<i class="bos">Planda yok</i>')+'</div><div><span>Planlanan etkinlik</span>'+(h.etkinlik?esc(h.etkinlik):'<i class="bos">Planda yok</i>')+'</div></div>' +
+      '<div class="h-plan"><div><span>Planlanan amaç</span>'+(h.amac?esc(h.amac):'<i class="bos">Planda yok</i>')+'</div><div class="cok-satir"><span>Planlanan etkinlik</span>'+(h.etkinlik?esc(h.etkinlik):'<i class="bos">Planda yok</i>')+'</div></div>' +
       (h.belirli_gun ? '<div>'+chipler(h.belirli_gun)+'</div>' : '') +
       '<textarea data-not placeholder="Kısa not: ne yapıldı, kaç öğrenci katıldı, neden yapılamadı… (isteğe bağlı)">'+esc(d.notlar||"")+'</textarea></article>';
   }).join("") || '<div class="rapor-bos">Bu ay için planda hafta yok. Yıllık Plan sekmesinden ekleyebilirsiniz.</div>';
@@ -874,7 +887,7 @@ async function raporUret(){
   const D = durumlar();
   const hm = hs.map(h=>{
     const d = D[dKey(h)] || {};
-    return "\nHafta: "+h.hafta+"\nPlanlanan Amaç: "+(h.amac||"")+"\nPlanlanan Etkinlik: "+(h.etkinlik||"")+"\nBelirli Gün/Haftalar: "+(h.belirli_gun||"")+"\nUygulama Durumu: "+d.yapildi+"\nÖğretmen Notu: "+(d.notlar||"")+"\n---";
+    return "\nHafta: "+h.hafta+"\nAlt Hedef: "+(h.alt_hedef||"")+"\nPlanlanan Amaç: "+(h.amac||"")+"\nPlanlanan Etkinlik: "+(h.etkinlik||"")+"\nBelirli Gün/Haftalar: "+(h.belirli_gun||"")+"\nUygulama Durumu: "+d.yapildi+"\nÖğretmen Notu: "+(d.notlar||"")+"\n---";
   }).join("");
 
   const prompt =
@@ -884,6 +897,7 @@ Görevin: Okul müdürlüğüne sunulacak resmi bir "AYLIK SOSYAL KULÜP FAALİY
 TEMEL BİLGİLER:
 - Okul: ${ay.okul_adi || 'Okul Belirtilmemiş'}
 - Sosyal Kulüp: ${ay.kulup_adi}
+- Kulüp Teması ve Alt Hedefleri: ${PLAN_TEMA}
 - Danışman Öğretmen: ${ay.ogretmen || 'Danışman Öğretmen'}
 - Eğitim Yılı: ${ay.yil}
 - Rapor Ayı: ${seciliAy}
@@ -1067,7 +1081,7 @@ function ayarAc(){
 function ayarKaydet(){
   const o = {};
   ["api_key","okul_adi","kulup_adi","ogretmen","mudur","yil"].forEach(k=>{ o[k] = $("#a_"+k).value.trim(); });
-  if(!o.kulup_adi) o.kulup_adi = "Kültür ve Edebiyat Kulübü";
+  if(!o.kulup_adi) o.kulup_adi = YENI_KULUP_ADI;
   if(!o.yil) o.yil = varsayilanYil();
   if(!depoYaz(AYAR_K, o)){ alert("Ayarlar bu tarayıcıda kaydedilemedi (gizli sekme veya depolama kapalı olabilir)."); return; }
   $("#ayarDlg").close();
@@ -1118,7 +1132,7 @@ function yedekVerisi(){
     uygulama:"kulup_rapor", surum:3, tarih:new Date().toISOString(),
     plan:depoOku(PLAN_K, null), meta:depoOku(META_K, null), durum:depoOku(DURUM_K, {}),
     raporlar:depoOku(RAPOR_K, {}), raporlar_onceki:depoOku(RAPOR_ONCEKI_K, {}),
-    plan_onceki:depoOku(PLAN_ONCEKI_K, null), plan_gecis_oncesi:depoOku(GECIS_YEDEK_K, null),
+    plan_onceki:depoOku(PLAN_ONCEKI_K, null), plan_gecis_oncesi:depoOku(GECIS_YEDEK_K, null), plan_v4_oncesi:depoOku(V4_YEDEK_K, null),
     ayarlar:Object.assign({}, ayarlar(), {api_key:""})
   };
 }
@@ -1191,7 +1205,7 @@ async function yedekGeriYukle(inp){
   }
 
   /* 2) Yazma; herhangi biri başarısız olursa eski ham değerler geri konur */
-  const anahtarlar = [PLAN_K, META_K, DURUM_K, RAPOR_K, RAPOR_ONCEKI_K, PLAN_ONCEKI_K, GECIS_YEDEK_K, AYAR_K];
+  const anahtarlar = [PLAN_K, META_K, DURUM_K, RAPOR_K, RAPOR_ONCEKI_K, PLAN_ONCEKI_K, GECIS_YEDEK_K, V4_YEDEK_K, AYAR_K];
   const eskiHam = {};
   anahtarlar.forEach(k=>{ try{ eskiHam[k] = localStorage.getItem(k); }catch(e){ eskiHam[k] = null; } });
   const cur = depoOku(AYAR_K, {}), curO = nesneMi(cur) ? cur : {};
@@ -1206,6 +1220,7 @@ async function yedekGeriYukle(inp){
   yaz(RAPOR_ONCEKI_K, o.raporlar_onceki || {});
   if(nesneMi(o.plan_onceki)) yaz(PLAN_ONCEKI_K, o.plan_onceki);              /* yedekte yoksa mevcut olana dokunulmaz */
   if(nesneMi(o.plan_gecis_oncesi)) yaz(GECIS_YEDEK_K, o.plan_gecis_oncesi);
+  if(nesneMi(o.plan_v4_oncesi)) yaz(V4_YEDEK_K, o.plan_v4_oncesi);
   yaz(AYAR_K, yeniAyar);
   if(!tamam){
     anahtarlar.forEach(k=>{ try{ if(eskiHam[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, eskiHam[k]); }catch(e){} });
@@ -1241,7 +1256,7 @@ function dosyaMetni(file){
 function planSatirlariniTemizle(v){
   if(!Array.isArray(v) && v && typeof v === "object"){ const d = Object.values(v).find(Array.isArray); if(d) v = d; }
   if(!Array.isArray(v) || !v.length) throw new Error("Plan çözümlenemedi.");
-  const s = v.map(r=>({ay:trUp(r.ay), hafta:String(r.hafta||"").trim(), amac:String(r.amac||"").trim(), etkinlik:String(r.etkinlik||"").trim(), belirli_gun:String(r.belirli_gun||"").trim()})).filter(r=>r.ay && r.hafta);
+  const s = v.map(r=>({ay:trUp(r.ay), hafta:String(r.hafta||"").trim(), alt_hedef:String(r.alt_hedef||"").trim(), amac:String(r.amac||"").trim(), etkinlik:String(r.etkinlik||"").trim(), guvenlik:String(r.guvenlik||"").trim(), belirli_gun:String(r.belirli_gun||"").trim()})).filter(r=>r.ay && r.hafta);
   if(!s.length) throw new Error("Plan çözümlenemedi.");
   return ayYazimiUyarla(s);
 }
@@ -1259,7 +1274,7 @@ async function planYukle(inp){
       const a = ayarlar();
       if(!(a.api_key||"").trim()){ bildir("Plan dosyasını okumak için önce Ayarlar'dan Gemini API anahtarınızı kaydedin.", "hata"); return; }
       bildir("Plan okunuyor ve çözümleniyor, lütfen bekleyin…", "", 6000);
-      const yonerge = 'MEB kulüp çalışma planından ay, hafta, amac, etkinlik, belirli_gun alanlarını ayıkla. ay alanı büyük harfli Türkçe ay adı olsun (EKİM gibi). Metinde olmayan bir şey ekleme, boş alanları boş bırak. SADECE JSON dizisi döndür. Biçim: [{"ay":"EKİM","hafta":"06-10 Ekim","amac":"...","etkinlik":"...","belirli_gun":"..."}]';
+      const yonerge = 'MEB kulüp çalışma planından ay, hafta, alt_hedef, amac, etkinlik, guvenlik, belirli_gun alanlarını ayıkla. ay alanı büyük harfli Türkçe ay adı olsun (EKİM gibi). Metinde olmayan bir şey ekleme, boş alanları boş bırak. SADECE JSON dizisi döndür. Biçim: [{"ay":"EKİM","hafta":"06-10 Ekim","alt_hedef":"...","amac":"...","etkinlik":"...","guvenlik":"...","belirli_gun":"..."}]';
       let parcalar;
       if(ext === "pdf"){
         parcalar = [{text:yonerge}, {inline_data:{mime_type:"application/pdf", data:await dosyaBase64(f)}}];
@@ -1361,6 +1376,28 @@ function belirliGunGecisi(){
   }catch(e){}
 }
 
+/* v4 (4 Aralık 2026): Kulüp "Kültür ve Yayıncılık Kulübü" oldu, yeni TYMM yıllık planı gömüldü.
+   TEK SEFERLİK: tarayıcıdaki plan bırakılır (gömülü yeni plan kullanılır), kulüp adı yenilenir.
+   Önce eski plan, plan bilgisi ve eski kulüp adı V4_YEDEK_K'ya kopyalanır; kopya yazılamazsa hiçbir şey değişmez.
+   İşaretler ve raporlar silinmez (yeni haftaların yazısı farklı olduğu için eski işaretler yeni haftalarda görünmez). */
+function yayincilikGecisi(){
+  try{
+    let bayrak;
+    try{ bayrak = localStorage.getItem(V4_GECIS_K); }catch(e){ return; }
+    if(bayrak !== null) return;
+    const p = depoOku(PLAN_K, null), m = depoOku(META_K, null);
+    const a = depoOku(AYAR_K, {}), aO = nesneMi(a) ? a : {};
+    let yedekVar = false;
+    try{ yedekVar = localStorage.getItem(V4_YEDEK_K) !== null; }catch(e){}
+    if(!yedekVar && !depoYaz(V4_YEDEK_K, {tarih:new Date().toISOString(), plan:p, meta:m, kulup_adi:aO.kulup_adi || ""})) return;
+    if(!depoYaz(AYAR_K, Object.assign({}, aO, {kulup_adi:YENI_KULUP_ADI}))) return;
+    depoSil(PLAN_K); depoSil(META_K);
+    try{ if(localStorage.getItem(GECIS_BAYRAK_K) === null) depoYaz(GECIS_BAYRAK_K, {tarih:new Date().toISOString(), not:"v4 yeni plan; v3 geçişi gereksiz"}); }catch(e){}
+    if(!depoYaz(V4_GECIS_K, {tarih:new Date().toISOString()})) return;
+    bildir("Yeni yıllık plan yüklendi: " + YENI_KULUP_ADI + ". Eski plan bu bilgisayarda saklandı; işaretleriniz ve raporlarınız silinmedi.", "ok", 20000);
+  }catch(e){}
+}
+
 /* ================= OLAYLAR ================= */
 document.addEventListener("click", (ev)=>{
   const t = ev.target.closest("button"); if(!t) return;
@@ -1428,6 +1465,7 @@ $("#raporAlani").addEventListener("click", (ev)=>{
 });
 
 /* ================= BAŞLAT ================= */
+yayincilikGecisi();
 belirliGunGecisi();
 seciliAyDuzelt();
 altBaslikGuncelle();
