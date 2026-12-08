@@ -348,6 +348,94 @@ html,body{background:#bfe8ff url(img/orman.webp) center bottom/cover no-repeat}
 /* Tosbi nefes alır */
 .tosbi .mas{transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.03,.975)}}
+
+/* ====== v4 oyunları ====== */
+.lglyph{display:block;width:100%;height:100%}
+.sndbtn>div.sndface{display:flex;align-items:center;justify-content:center}
+.twin{display:flex;width:100%;height:100%;gap:2px}
+.twin .lglyph{flex:1;min-width:0}
+.tray{display:flex;gap:12px;justify-content:center;width:100%;flex:none}
+.food{width:min(28vw,112px);aspect-ratio:1;border:0;border-radius:26px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;font-size:min(17vw,68px);padding:0;touch-action:none;transition:transform .3s,opacity .3s;position:relative;z-index:3}
+.food>span{pointer-events:none;line-height:1}
+.food.drag{transition:none;z-index:10}
+.food.sel{outline:5px solid #3b82f6}
+.food.hint,.orb.hint{outline:6px solid #ffd23f;box-shadow:0 0 24px 6px #ffd23f}
+.food.dim{opacity:.4}
+.food.right{outline:6px solid #22b35e}
+.food.saying{animation:hop .8s}
+.food.shakeit{animation:shake .4s}
+
+/* canavar */
+.monfield{flex:1;min-height:150px;width:100%;display:flex;align-items:center;justify-content:center}
+.monwrap{width:min(48vw,200px,22vh);transform:scale(var(--grow,1));transition:transform .45s cubic-bezier(.2,1.8,.4,1);pointer-events:none}
+.monster{display:block;width:100%;height:auto;overflow:visible}
+.monster .mshut{display:none}
+.monwrap.open .mopen{transform:scale(1.14);transform-origin:100px 130px}
+.monwrap.chomp .mopen{animation:chopen .8s}
+.monwrap.chomp .mshut{display:inline;animation:chshut .8s}
+@keyframes chopen{0%,20%,45%,70%{opacity:0}30%,55%{opacity:1}100%{opacity:1}}
+@keyframes chshut{0%,20%,45%,70%{opacity:1}30%,55%{opacity:0}100%{opacity:0}}
+.monwrap.spit .monster{animation:shake .25s 2}
+.food.spat{animation:spat .5s}
+@keyframes spat{0%{transform:translateY(-190px) scale(.35) rotate(0)}100%{transform:translateY(0) scale(1) rotate(360deg)}}
+
+/* balık avı */
+.arena.pond{background:linear-gradient(180deg,#bfe8ff 0 13%,#5cc8e8 13%,#1565a8);touch-action:none}
+.rod{position:absolute;top:0;left:50%;margin-left:-6px;font-size:34px;transform:scaleX(-1);transition:left .25s}
+.fline{position:absolute;top:30px;width:2px;height:0;background:#fff;opacity:0;transition:height .3s;z-index:4;pointer-events:none}
+.fline.on{opacity:1}
+.fline span{position:absolute;bottom:-18px;left:-9px;font-size:20px}
+.fish,.hooked{position:absolute;width:clamp(96px,27vw,122px);margin-top:-6px;padding:0;border:0;background:none;touch-action:none;z-index:2}
+.hooked{transition:top .45s ease-in;z-index:5}
+.fishsvg{display:block;width:100%;height:auto;pointer-events:none}
+.fish.ltr{animation:swimr linear both}
+.fish.rtl{animation:swiml linear both}
+@keyframes swimr{from{left:-34%}to{left:104%}}
+@keyframes swiml{from{left:104%}to{left:-34%}}
+.fish.hint .fishsvg{filter:drop-shadow(0 0 6px #fff35c) drop-shadow(0 0 12px #fff35c)}
+.fishsvg.wig{animation:shake .35s}
+.shark{position:absolute;top:42%;width:62%;z-index:6;pointer-events:none;animation:swimshark 3s linear forwards}
+.shark svg{display:block;width:100%;height:auto}
+@keyframes swimshark{from{left:-65%}to{left:105%}}
+.pond.scare .fish{opacity:.45;animation-play-state:paused}
+
+/* cadıdan kaçış */
+.escene{position:relative;width:100%;height:min(30vh,220px);min-height:170px;flex:none;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#4c3a8a,#c4a7ee)}
+.escene .water{position:absolute;left:0;right:0;bottom:0;height:24%;background:#2b6f9e}
+.plank{position:absolute;bottom:27%;width:9.5%;height:14px;margin-left:-4.75%;border-radius:5px;background:#a9713f;box-shadow:0 4px 0 #6f4521;transition:background .3s}
+.plank.on{background:#ffd23f}
+.escene .home{position:absolute;right:1%;bottom:calc(27% + 12px);font-size:44px;line-height:1}
+.kid{position:absolute;bottom:calc(27% + 12px);margin-left:-22px;font-size:44px;line-height:1;transition:left .5s;z-index:3}
+.kid span{display:block;transform:scaleX(-1)}
+.kid.jump span{animation:kidjump .6s}
+@keyframes kidjump{50%{transform:scaleX(-1) translateY(-30px)}}
+.chaser{position:absolute;bottom:calc(27% + 14px);width:72px;margin-left:-38px;transition:left .35s linear;z-index:2}
+.chaser img{width:100%;height:auto;display:block}
+.chaser.trip{animation:trip .8s}
+@keyframes trip{30%{transform:rotate(60deg) translateY(14px)}70%{transform:rotate(-20deg)}}
+.chaser.lost{animation:hop .7s 2}
+
+/* roket */
+.tank{flex:1;display:flex;align-items:center;gap:8px;font-size:28px}
+.tankbar{flex:1;height:30px;border-radius:16px;background:rgba(255,255,255,.8);overflow:hidden;box-shadow:inset 0 3px 0 rgba(0,0,0,.12)}
+.tankbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb703,#ef4444);transition:width .35s}
+.arena.sky{background:linear-gradient(180deg,#0f1b4c,#3b3f8f 70%,#7c5ba8);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 6px 6px;min-height:290px}
+.stars6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;justify-items:center}
+.oslot{width:min(25vw,100px,13vh);height:min(25vw,100px,13vh)}
+.orb{width:100%;height:100%;border:0;border-radius:50%;background:var(--bc);padding:12px;box-shadow:0 5px 0 rgba(0,0,0,.25);touch-action:none;animation:popin .3s,surfloat 2.4s var(--d,0s) ease-in-out infinite}
+.orb.used{animation:fadeaway .4s forwards}
+.orb.shakeit{animation:shake .4s}
+.orb .lglyph{pointer-events:none}
+.rocket{width:min(24vw,104px,11vh);flex:none}
+.rocketsvg{display:block;width:100%;height:auto;overflow:visible}
+.rocket .flame{opacity:0}
+.rocket.rumble{animation:shake .35s}
+.rocket.rumble .flame{animation:flick .35s}
+@keyframes flick{50%{opacity:1}}
+.rocket.fly{animation:liftoff 2.2s cubic-bezier(.6,0,.9,.4) forwards}
+.rocket.fly .flame{opacity:1}
+@keyframes liftoff{0%,15%{transform:translateX(0)}5%{transform:translateX(-4px)}10%{transform:translateX(4px)}100%{transform:translateY(-130vh)}}
+.count{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:110px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -467,6 +555,24 @@ const PHRASES = {
   cadiReward:'Harika! Cadıyı sen kaçırdın!',
   cadiLocked:'Adadaki bütün yumurtalar uyanınca cadı gelecek.',
   surprise:'Sürpriz!',
+  gNext:'Süper! Sıradaki oyun!',
+  gResume:'Kaldığın yerden devam edelim!',
+  monIntro:'Canavar acıktı! Bu sesle başlayan resimleri ağzına sürükle.',
+  monIntroHas:'Canavar acıktı! Bu sesin geçtiği resimleri ağzına sürükle.',
+  monYum:'Çok lezzetli!',
+  monSpit:'Bunu sevmedim!',
+  monFull:'Canavar doydu! Kocaman oldu!',
+  fishIntro:'Balık avı! Üstünde bu harf olan balıklara dokun.',
+  fishWrong:'Bu balık değil!',
+  fishShark:'Dikkat! Köpek balığı geçiyor!',
+  fishDone:'Harika! Kova balık doldu!',
+  escIntro:'Cadı geliyor! Köprüden kaç! Bu sesle başlayan resme dokun.',
+  escIntroHas:'Cadı geliyor! Köprüden kaç! Bu sesin geçtiği resme dokun.',
+  escTrip:'Cadının ayağı takıldı!',
+  escWin:'Kurtuldun! Cadı geride kaldı!',
+  rkIntro:'Rokete yakıt lazım! Bu harfin büyüğüne ve küçüğüne dokun.',
+  rkFull:'Yakıt doldu! Geri sayım!',
+  rkGo:'Kalkış!',
   again1:'Bir daha deneyelim.', again2:'Hadi tekrar dinle.', again3:'Neredeyse!'
 };
 const PRAISE = ['praise1','praise2','praise3','praise4','praise5','praise6'];
@@ -665,6 +771,7 @@ const AE = {
       if (trim && trim < b.duration) { const t = c.currentTime; g.gain.setValueAtTime(1, t); g.gain.setValueAtTime(1, t + Math.max(0, dur - .05)); g.gain.linearRampToValueAtTime(0, t + dur); }
       let fin = false; const end = () => { if (!fin) { fin = true; res(); } };
       s.onended = end; setTimeout(end, (dur + .7) * 1000); /* ses kilitliyse (ilk dokunuş öncesi) takılmasın */
+      try { this.src && this.src.stop(); } catch (e) {}
       this.src = s; s.start(0, 0, dur);
     });
   },
@@ -675,7 +782,8 @@ const AE = {
   },
   /* ids: ['p:listen','s:l', ...] sırayla çalar. Başka bir çağrı gelirse yarıda keser (false döner). */
   async say(ids) {
-    const my = ++this.token; this.setTalk(true);
+    if (this.muted) return false; /* süre doldu perdesi: arkadaki oyun konuşmasın */
+    this.stop(); const my = this.token; this.setTalk(true); /* önce çalan sesi sustur: sesler üst üste binmesin */
     try {
       for (const id of ids) {
         if (my !== this.token) return false;
@@ -1065,7 +1173,7 @@ async function scNumLesson(my, n) {
   for (let i = 1; i <= n; i++) items.push(h('button', { class: 'item' }, em));
   area.append(...items); const big = h('div', { class: 'bignum big', style: 'min-height:1em' }, '');
   stage.append(area, big); let cnt = 0, fin; const dp = new Promise(x => fin = x);
-  items.forEach(it => it.onclick = async () => { if (it.classList.contains('counted')) return; cnt++; it.classList.add('counted'); it.append(h('span', { class: 'num' }, cnt)); sfx('pop'); big.textContent = cnt; await guide.speak(['d:' + cnt], NUMWORDS[cnt]); alive(my); if (cnt === n) fin(); });
+  items.forEach(it => it.onclick = async () => { if (it.classList.contains('counted')) return; cnt++; it.classList.add('counted'); it.append(h('span', { class: 'num' }, cnt)); sfx('pop'); big.textContent = cnt; const k = cnt; await guide.speak(['d:' + k], NUMWORDS[k]); alive(my); if (k === n) fin(); });
   await guide.speak(['p:countTap'], 'Hadi birlikte sayalım.'); alive(my); await dp; alive(my);
   confetti(14); big.textContent = n; await guide.speak(['d:' + n, praiseId()], `${NUMWORDS[n]}! 🌟`); alive(my); await wait(500, my);
   /* 2) Sepete koy */
@@ -1073,7 +1181,7 @@ async function scNumLesson(my, n) {
   const basket = h('div', { class: 'basket' }), tray = h('div', { class: 'items' }); let inB = 0, fin2; const dp2 = new Promise(x => fin2 = x); const ex = shuffle(['🍎', '🍌', '🍓', '🍊', '🍇']).slice(0, 1)[0];
   const tr = Array.from({ length: 10 }, () => h('button', { class: 'item' }, ex));
   tr.forEach(it => it.onclick = async () => {
-    if (it.parentNode === tray && inB < n) { basket.append(it); inB++; sfx('pop'); await guide.speak(['d:' + inB], String(inB)); alive(my); if (inB === n) fin2(); }
+    if (it.parentNode === tray && inB < n) { basket.append(it); inB++; sfx('pop'); const k = inB; await guide.speak(['d:' + k], String(k)); alive(my); if (k === n) fin2(); }
     else if (it.parentNode === basket && inB < n) { tray.append(it); inB--; }
   });
   tray.append(...tr);
@@ -1121,7 +1229,7 @@ setInterval(() => {
   const t = today(); S.usage[t] = (S.usage[t] || 0) + 1; if (S.usage[t] % 10 === 0) save();
   const lim = (+S.limitMin || 0) * 60 + (S.extra[t] || 0);
   if (+S.limitMin > 0 && S.usage[t] >= lim && !limitShown) {
-    limitShown = true; AE.stop(); AE.say(['p:dayEnd']);
+    limitShown = true; AE.muted = false; AE.say(['p:dayEnd']); AE.muted = true;
     const ov = h('div', { class: 'overlay' }, h('div', { class: 'modal' }, h('div', { class: 'hero', style: 'margin:0' }, h('div', { html: MASCOT() }).firstChild), h('h2', { class: 'big' }, `Bugünlük bu kadar ${S.name}!`), h('p', { class: 'hint' }, 'Harikaydın! Yarın yine oynarız. 👋'),
       h('button', { class: 'btn gray small', onclick: () => { ov.remove(); parentExtend(); } }, 'Yetişkin: süre ekle')));
     document.body.append(ov);
@@ -1130,7 +1238,7 @@ setInterval(() => {
 function parentExtend() {
   const a = 12 + Math.floor(Math.random() * 8), b = 3 + Math.floor(Math.random() * 6);
   const t = today(); const ov = h('div', { class: 'overlay' }, h('div', { class: 'modal' }, h('h2', {}, 'Süre ekle'), h('p', {}, `${a} + ${b} = ?`), h('input', { id: 'ext', type: 'number', style: 'font-size:28px;width:100%;padding:8px' }),
-    h('button', { class: 'btn green small', style: 'margin-top:10px', onclick: () => { if (+$('#ext').value === a + b) { S.extra[t] = (S.extra[t] || 0) + 600; save(); limitShown = false; ov.remove(); } else { sfx('no'); } } }, '+10 dakika'),
+    h('button', { class: 'btn green small', style: 'margin-top:10px', onclick: () => { if (+$('#ext').value === a + b) { S.extra[t] = (S.extra[t] || 0) + 600; save(); limitShown = false; AE.muted = false; ov.remove(); } else { sfx('no'); } } }, '+10 dakika'),
     h('button', { class: 'btn gray small', style: 'margin:10px 0 0 8px', onclick: () => { ov.remove(); limitShown = true; document.body.append(h('div', { class: 'overlay' }, h('div', { class: 'modal' }, h('h2', { class: 'big' }, 'Yarın görüşürüz 👋')))); } }, 'Kapat')));
   document.body.append(ov);
 }
@@ -1191,7 +1299,7 @@ async function scParent(my) {
   const sec4 = h('div', { class: 'card psec' }, h('h3', { class: 'big' }, '👦 Çocuk ve süre'), ...inp('Çocuğun adı', 'name'), ...inp('Günlük süre (dakika, 0 = sınırsız)', 'limitMin', 'number', { min: '0' }),
     h('label', {}, h('input', { type: 'checkbox', style: 'width:auto;margin-right:8px', checked: S.unlockAll, onchange: e => { S.unlockAll = e.target.checked; save(); } }), 'Tüm harfleri ve sayıları aç'),
     h('div', { class: 'note' }, `Öğrenilen harf: ${prog}/29 · Öğrenilen sayı: ${Object.keys(S.nums).length}/10 · Bugün: ${Math.round((S.usage[today()] || 0) / 60)} dk`),
-    h('button', { class: 'btn gray small', onclick: () => { if (confirm('Tüm ilerleme silinsin mi?')) { S.done = {}; S.nums = {}; S.bonus = 0; save(); go('parent'); } } }, 'İlerlemeyi sıfırla'));
+    h('button', { class: 'btn gray small', onclick: () => { if (confirm('Tüm ilerleme silinsin mi?')) { S.done = {}; S.mission = {}; S.nums = {}; S.bonus = 0; save(); go('parent'); } } }, 'İlerlemeyi sıfırla'));
   stage.append(sec1, sec2, sec3, sec4, h('div', { style: 'height:20px' }));
 }
 
@@ -1368,10 +1476,16 @@ function huntGame({ stage, guide, letter, my, color }) {
   });
 }
 
-/* ---------- Görev: yumurtayı uyandır (dinle → balon avı → büyü yaz → çatla) ---------- */
+/* ---------- Görev: yumurtayı uyandır (dinle → balon avı → canavar → balık → cadıdan kaçış → roket → büyü yaz → çatla) ---------- */
 async function scMission(my, letter) {
-  const g = groupOf(letter), color = g.color, tg = TARGETS[letter].map(parseTarget), key = tg[0], sh = lessonShell('', () => go('world'), 4, color), { stage, guide } = sh;
+  const g = groupOf(letter), color = g.color, tg = TARGETS[letter].map(parseTarget), key = tg[0], sh = lessonShell('', () => go('world'), 8, color), { stage, guide } = sh;
   AE.preload([...['eggIntro', 'tapEgg', 'yourTurn', 'huntIntro', 'huntIntroHas', 'magicWrite', 'traceGreat', 'traceUpper', 'hatchNow', 'newFriend', ...PRAISE, ...AGAIN].map(k => 'p:' + k), 's:' + letter, 'w:' + key.w]);
+  /* yarıda kalan görev: S.mission[harf] = { s: sıradaki adım, m: o ana kadarki yanlış }. S.done'a dokunmaz. */
+  const saved = (S.mission || {})[letter] || {}; let step = Number.isInteger(saved.s) && saved.s >= 0 && saved.s <= 6 ? saved.s : 0, mist = +saved.m || 0;
+  const keep = s => { step = s; S.mission = S.mission || {}; S.mission[letter] = { s, m: mist }; save(); };
+  const CRACK = [0, 0, 0, 1, 1, 2, 2]; /* sıradaki adıma göre yumurtanın çatlağı */
+  if (step >= 1) { sh.setStep(step); await eggBreak({ stage, guide, my, color, cracks: CRACK[step], key: 'gResume' }); }
+  else {
   /* 1) Yumurtayı dinle */
   sh.setStep(0);
   const egg = h('button', { class: 'bigegg glow', 'aria-label': 'yumurta', html: eggSVG(color, 0) }), ring = h('div', { class: 'ring' });
@@ -1380,36 +1494,47 @@ async function scMission(my, letter) {
   let taps = 0, done3; const dp = new Promise(r => done3 = r);
   egg.onclick = () => { AE.ctxOK(); taps++; egg.classList.remove('wobble'); void egg.offsetWidth; egg.classList.add('wobble'); ring.classList.remove('go'); void ring.offsetWidth; ring.classList.add('go'); guide.speak(['s:' + letter]); if (taps === 1) done3(); };
   await guide.speak(['p:eggIntro'], phraseText('eggIntro')); alive(my);
-  await guide.speak(['p:tapEgg'], 'Yumurtaya dokun!'); alive(my);
+  if (!taps) { await guide.speak(['p:tapEgg'], 'Yumurtaya dokun!'); alive(my); }
   egg.classList.add('pulse'); await dp; alive(my); egg.classList.remove('pulse');
   await wait(1100, my);
   pic.style.visibility = 'visible'; pic.classList.add('popin');
+  const onEgg = egg.onclick; egg.onclick = null; /* kelime okunurken dokunuş sesi kesmesin */
   await guide.speak(['w:' + key.w, 's:' + letter], `${key.w}… ${letter}`); alive(my);
   await guide.speak(['p:yourTurn'], phraseText('yourTurn')); alive(my);
+  egg.onclick = onEgg;
   const say = h('button', { class: 'btn green pulse', style: 'margin-top:6px' }, 'Söyledim ✓'); stage.append(say); await tapWait(say, my);
   guide.speak([praiseId()], '🌟'); sfx('ok'); await wait(800, my);
-  /* 2) Balon avı */
-  sh.setStep(1); stage.replaceChildren();
-  const hasMode = SOUND_POS[letter] === 'has';
-  guide.speak([hasMode ? 'p:huntIntroHas' : 'p:huntIntro', 's:' + letter], hasMode ? 'Bu sesin geçtiği balonları patlat!' : 'Bu sesle başlayan balonları patlat!');
-  const mist = await huntGame({ stage, guide, letter, my, color }); alive(my);
-  /* 3) Büyü yaz */
-  sh.setStep(2); stage.replaceChildren();
+  keep(1);
+  }
+  /* 2-6) Oyunlar: balon avı, aç canavar, balık avı, cadıdan kaçış, roket */
+  const GAMES = [huntGame, monsterGame, fishGame, escapeGame, rocketGame];
+  while (step <= GAMES.length) {
+    sh.setStep(step); stage.replaceChildren();
+    if (step === 1) {
+      const hasMode = SOUND_POS[letter] === 'has';
+      guide.speak([hasMode ? 'p:huntIntroHas' : 'p:huntIntro', 's:' + letter], hasMode ? 'Bu sesin geçtiği balonları patlat!' : 'Bu sesle başlayan balonları patlat!');
+    }
+    const m = await GAMES[step - 1]({ stage, guide, letter, my, color }); alive(my);
+    mist += m; keep(step + 1);
+    await eggBreak({ stage, guide, my, color, cracks: CRACK[step], key: 'gNext' });
+  }
+  /* 7) Büyü yaz */
+  sh.setStep(6); stage.replaceChildren();
   const tb = h('div', { class: 'tracebox magic' }), again = h('button', { class: 'btn blue small', onclick: () => tb.__demo && tb.__demo() }, '👆 Bana göster');
-  const mini = h('div', { class: 'miniegg', html: eggSVG(color, 0) });
+  const mini = h('div', { class: 'miniegg', html: eggSVG(color, 2) });
   stage.append(h('div', { class: 'tracerow' }, mini, tb), again);
   guide.speak(['p:magicWrite'], 'Büyü yazmak için parmağını kullan.');
   await traceGlyph(tb, LOWER[letter], color, my); alive(my);
-  mini.innerHTML = eggSVG(color, 2); confetti(10, ['✨', '⭐']); await guide.speak(['p:traceGreat', 's:' + letter], 'Çok güzel yazdın!'); alive(my);
+  confetti(10, ['✨', '⭐']); await guide.speak(['p:traceGreat', 's:' + letter], 'Çok güzel yazdın!'); alive(my);
   guide.speak(['p:traceUpper'], 'Şimdi büyük harfini yazalım.');
   await traceGlyph(tb, UPPER[letter], color, my); alive(my);
   mini.innerHTML = eggSVG(color, 3);
-  /* 4) Yumurta çatlıyor */
-  sh.setStep(3); stage.replaceChildren();
+  /* 8) Yumurta çatlıyor */
+  sh.setStep(7); stage.replaceChildren();
   const big = h('div', { class: 'bigegg shaky', html: eggSVG(color, 3) });
   stage.append(h('div', { class: 'eggwrap' }, big));
   await guide.speak(['p:hatchNow'], 'Yumurta çatlıyor!'); alive(my); await wait(600, my);
-  const stars = starsFor(Math.floor(mist / 2)), old = S.done[letter] || {}; S.done[letter] = { stars: Math.max(stars, old.stars || 0), t: Date.now() }; save();
+  const stars = starsFor(Math.floor(mist / 6)), old = S.done[letter] || {}; S.done[letter] = { stars: Math.max(stars, old.stars || 0), t: Date.now() }; if (S.mission) delete S.mission[letter]; save();
   sfx('ok'); confetti(60, ['✨', '⭐', '💥', '🌟', '🎉']); setTimeout(() => confetti(40, ['✨', '🎈', '💛']), 1300);
   stage.replaceChildren();
   const hf = h('div', { class: 'hatchling dance', html: harfiSVG(letter, { mood: 'wow' }) });
@@ -1547,6 +1672,7 @@ async function scCadi(my, idx) {
       AE.say(['s:' + target]);
     });
     clearTimeout(timer); clearInterval(rep); alive(my);
+    field.querySelectorAll('button').forEach(b => b.onclick = null); /* doğru vuruştan sonra dokunuş sayaç kurmasın */
     fogFill.style.transition = 'none'; fogFill.style.width = getComputedStyle(fogFill).width;
     if (r === null) { /* sessizlik kazandı: yeniden dene */
       mist++; witch.classList.add('laugh'); field.classList.add('sil'); sfx('no');
@@ -1589,6 +1715,358 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 });
+
+/* ====================== v4: balon avından sonraki dört oyun (Aç Canavar, Balık Avı, Cadıdan Kaçış, Roket) ====================== */
+
+/* Harfin doğru ve yanlış resimli kelimeleri. ğ gibi başta bulunmayan seslerde "kelimede geçiyor" aranır. */
+function wordSets(letter) {
+  const has = SOUND_POS[letter] === 'has';
+  const ok = w => has ? w.includes(letter) : w[0] === letter;
+  const all = [...TARGETS[letter], ...ORDER.flatMap(x => TARGETS[x])].map(parseTarget).concat(WORD_BANK.map(w => ({ w: w.w, e: w.e })));
+  const words = new Set(), pics = new Set(), good = [], bad = [];
+  const add = (list, t) => { if (words.has(t.w) || pics.has(t.e)) return; words.add(t.w); pics.add(t.e); list.push(t); };
+  all.filter(t => ok(t.w)).forEach(t => add(good, t));
+  all.filter(t => !ok(t.w)).forEach(t => add(bad, t));
+  return { has, good, bad };
+}
+/* karışık deste: hepsi bir kez çıkmadan aynısı gelmez; ekranda olan (skip) verilmez */
+function deck(list) {
+  let left = [];
+  return (skip = []) => {
+    if (!left.some(x => !skip.includes(x))) left = shuffle(list);
+    let i = left.findIndex(x => !skip.includes(x)); if (i < 0) i = 0;
+    return left.splice(i, 1)[0];
+  };
+}
+/* harf karıştırıcıları: önce öğrenilenler, yetmezse ilk harfler */
+const otherLetters = (letter, n = 5) => uniq([...shuffle(learned()), ...ORDER]).filter(x => x !== letter).slice(0, n);
+function letterSVG(l, upperCase, color, sw = 13) {
+  let out = '';
+  for (const d of (upperCase ? UPPER : LOWER)[l]) {
+    /* büyük harfin noktası/çengeli kalın çizgide gövdeye yapışmasın */
+    const up = upperCase && (d.startsWith('D ') || d.startsWith('M37 4')) ? ' transform="translate(0 -12)"' : '';
+    if (d.startsWith('D ')) { const [, x, y] = d.split(' '); out += `<circle cx="${x}" cy="${y}" r="${sw * .7}" fill="${color}"${up}/>`; }
+    else out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${up}/>`;
+  }
+  return `<svg viewBox="0 -22 100 162" class="lglyph" aria-hidden="true">${out}</svg>`;
+}
+
+/* ortak oyun düzeni: çıkılırsa sayaçları durdurur, bitince bir kez sonuç verir */
+function gameCtl(my, guide, resolve) {
+  const timers = [];
+  const stop = () => { timers.forEach(clearInterval); timers.length = 0; };
+  const watch = setInterval(() => { if (my !== RUN) { c.over = true; stop(); clearInterval(watch); resolve(0); } }, 200);
+  const c = {
+    over: false, mist: 0,
+    live: () => !c.over && my === RUN,
+    every(ms, fn) { timers.push(setInterval(() => { if (c.live()) fn(); }, ms)); },
+    later(ms, fn) { setTimeout(() => { if (c.live()) fn(); }, ms); },
+    async finish(ids, text) {
+      c.over = true; stop(); clearInterval(watch);
+      if (my === RUN) { await guide.speak(ids, text); await sleepRaw(500); }
+      resolve(c.mist);
+    },
+  };
+  return c;
+}
+function gameBar(letter, guide, need, face) {
+  const snd = h('button', { class: 'sndbtn pulse', 'aria-label': 'sesi dinle', onclick: () => { AE.ctxOK(); guide.speak(['s:' + letter]); } }, h('div', { class: face ? 'sndface' : '', html: face || harfiSVG(letter, { mood: 'talk' }) }), h('span', {}, '🔊'));
+  const dots = h('div', { class: 'gdots' }, Array.from({ length: need }, () => h('i')));
+  return { el: h('div', { class: 'huntbar' }, snd, dots), snd, dots, mark(n) { if (dots.children[n - 1]) dots.children[n - 1].classList.add('on'); } };
+}
+const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+/* ---------- 1) Aç Canavar: doğru resimleri ağzına sürükle ---------- */
+const monsterSVG = () => `<svg viewBox="0 0 200 190" class="monster" aria-hidden="true">
+  <path d="M52 44 L38 8 L78 30Z M148 44 L162 8 L122 30Z" fill="#ffd23f" stroke="#c98500" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="66" cy="178" rx="28" ry="11" fill="#6d28d9"/><ellipse cx="134" cy="178" rx="28" ry="11" fill="#6d28d9"/>
+  <path d="M100 22 C160 22 188 66 188 112 C188 160 150 180 100 180 C50 180 12 160 12 112 C12 66 40 22 100 22Z" fill="#8b5cf6" stroke="#6d28d9" stroke-width="5"/>
+  <g class="meye"><circle cx="72" cy="66" r="19" fill="#fff"/><circle cx="75" cy="69" r="9" fill="#27324a"/><circle cx="128" cy="66" r="19" fill="#fff"/><circle cx="125" cy="69" r="9" fill="#27324a"/></g>
+  <g class="mopen"><ellipse cx="100" cy="130" rx="60" ry="38" fill="#4a1230"/><ellipse cx="100" cy="154" rx="33" ry="13" fill="#ff7a9a"/><path d="M58 104 L68 120 L79 98Z M121 98 L132 120 L142 104Z" fill="#fff"/></g>
+  <g class="mshut"><path d="M52 122 Q100 160 148 122" fill="none" stroke="#4a1230" stroke-width="8" stroke-linecap="round"/><path d="M70 132 L78 147 L87 139Z M113 139 L122 147 L130 132Z" fill="#fff"/></g>
+</svg>`;
+function monsterGame({ stage, guide, letter, my }) {
+  return new Promise(resolve => {
+    const { has, good, bad } = wordSets(letter), NEED = Math.min(4, good.length);
+    const c = gameCtl(my, guide, resolve), bar = gameBar(letter, guide, NEED);
+    const mon = h('div', { class: 'monwrap', html: monsterSVG() }), tray = h('div', { class: 'tray' });
+    stage.replaceChildren(bar.el, h('div', { class: 'monfield' }, mon), tray);
+    const nextGood = deck(good), nextBad = deck(bad);
+    let fed = 0, wrongRun = 0, busy = false, last = Date.now(), selected = null;
+    const onTray = () => [...tray.children].map(e => e.__o).filter(Boolean);
+    const hint = () => [...tray.children].forEach(e => e.classList.toggle('hint', e.__ok));
+    const fill = (slot) => {
+      const others = [...tray.children].filter(e => e !== slot);
+      const needGood = !others.some(e => e.__ok);
+      const isGood = needGood || (others.filter(e => e.__ok).length < 2 && Math.random() < .3);
+      const o = (isGood ? nextGood : nextBad)(onTray());
+      const card = h('button', { class: 'food popin', 'aria-label': o.w }, h('span', {}, ico(o.e)));
+      card.__o = o; card.__ok = isGood; AE.preload(['w:' + o.w]);
+      wire(card);
+      if (slot) slot.replaceWith(card); else tray.append(card);
+    };
+    const feed = async (card) => {
+      if (busy || !c.live()) return;
+      busy = true; last = Date.now(); selected = null;
+      const o = card.__o, m = mon.getBoundingClientRect(), r = card.getBoundingClientRect();
+      const dx0 = card.__dx || 0, dy0 = card.__dy || 0;
+      const tx = dx0 + (m.left + m.width / 2) - (r.left + r.width / 2), ty = dy0 + (m.top + m.height * .68) - (r.top + r.height / 2);
+      card.classList.remove('drag', 'hint', 'sel'); card.style.transform = `translate(${tx}px,${ty}px) scale(.35)`;
+      await sleepRaw(320); if (!c.live()) return;
+      if (card.__ok) {
+        fed++; wrongRun = 0; card.style.opacity = '0'; sfx('ok'); bar.mark(fed); confetti(8, ['✨', '⭐']);
+        mon.style.setProperty('--grow', (1 + fed * .09).toFixed(2)); restart(mon, 'chomp');
+        if (fed >= NEED) return c.finish(['w:' + o.w, 'p:monFull'], 'Canavar doydu!');
+        guide.speak(['w:' + o.w, 'p:monYum'], o.w);
+        await sleepRaw(450); if (!c.live()) return;
+        fill(card);
+      } else {
+        c.mist++; wrongRun++; sfx('no'); restart(mon, 'spit'); card.classList.add('spat'); card.__dx = card.__dy = 0; card.style.transform = '';
+        guide.speak(['w:' + o.w, 'p:monSpit', 's:' + letter], o.w);
+        await sleepRaw(500); if (!c.live()) return;
+        card.classList.remove('spat'); if (wrongRun >= 2) hint();
+      }
+      busy = false;
+    };
+    function wire(card) {
+      let sx = 0, sy = 0, down = false, moved = false;
+      card.addEventListener('pointerdown', ev => {
+        if (busy || !c.live()) return; ev.preventDefault(); AE.ctxOK(); down = true; moved = false; sx = ev.clientX; sy = ev.clientY; last = Date.now();
+        try { card.setPointerCapture(ev.pointerId); } catch (e) {}
+      });
+      card.addEventListener('pointermove', ev => {
+        if (!down || busy) return; const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) < 10) return;
+        if (!moved) { moved = true; card.classList.add('drag'); mon.classList.add('open'); guide.speak(['w:' + card.__o.w], card.__o.w); }
+        card.__dx = dx; card.__dy = dy; card.style.transform = `translate(${dx}px,${dy}px) scale(1.1)`;
+      });
+      const up = ev => {
+        if (!down) return; down = false; mon.classList.remove('open');
+        if (busy || !c.live()) return;
+        if (moved) {
+          const m = mon.getBoundingClientRect(), p = 24;
+          if (ev.type === 'pointerup' && ev.clientX > m.left - p && ev.clientX < m.right + p && ev.clientY > m.top - p && ev.clientY < m.bottom + p) return feed(card);
+          card.classList.remove('drag'); card.__dx = card.__dy = 0; card.style.transform = ''; selected = null; return;
+        }
+        /* dokunma: ilkinde adını söyler, ikincisinde ağza gider (sürükleyemeyen de oynayabilsin) */
+        if (selected === card) return feed(card);
+        [...tray.children].forEach(e => e.classList.remove('sel'));
+        selected = card; card.classList.add('sel'); guide.speak(['w:' + card.__o.w], card.__o.w);
+      };
+      card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up);
+    }
+    for (let i = 0; i < 3; i++) fill();
+    c.every(1000, () => { if (!busy && Date.now() - last > 12000) { last = Date.now(); hint(); guide.speak(['s:' + letter]); } });
+    guide.speak([has ? 'p:monIntroHas' : 'p:monIntro', 's:' + letter], phraseText(has ? 'monIntroHas' : 'monIntro'));
+  });
+}
+
+/* ---------- 2) Balık Avı: yalnız o harfin balıklarını oltayla tut ---------- */
+const fishSVG = (l, color, flip) => `<svg viewBox="0 0 120 80" class="fishsvg" aria-hidden="true">
+  <g${flip ? ' transform="matrix(-1 0 0 1 120 0)"' : ''}><path d="M30 40 L3 14 Q12 40 3 66Z" fill="${darken(color)}"/><ellipse cx="68" cy="40" rx="48" ry="35" fill="${color}" stroke="${darken(color)}" stroke-width="3"/><circle cx="101" cy="30" r="7" fill="#fff"/><circle cx="103" cy="31" r="3.5" fill="#27324a"/></g>
+  <circle cx="${flip ? 55 : 65}" cy="41" r="27" fill="#fff"/>
+  <svg x="${flip ? 36 : 46}" y="16" width="38" height="52" viewBox="0 -4 100 144">${letterSVG(l, false, '#27324a', 14).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></svg>`;
+const sharkSVG = () => `<svg viewBox="0 0 220 110" aria-hidden="true"><path d="M30 60 L2 28 Q14 60 4 92Z M92 34 L116 2 L138 34Z" fill="#64748b"/><path d="M24 60 C50 22 150 18 214 58 C180 100 70 104 24 60Z" fill="#94a3b8" stroke="#475569" stroke-width="3"/><path d="M140 70 Q176 86 206 64" fill="#7a2e3a"/><path d="M150 73 l6 9 5 -7 6 9 5 -8 6 7 5 -9 6 6 5 -9" fill="none" stroke="#fff" stroke-width="3"/><circle cx="172" cy="46" r="7" fill="#fff"/><circle cx="174" cy="47" r="3.5" fill="#27324a"/></svg>`;
+function fishGame({ stage, guide, letter, my }) {
+  return new Promise(resolve => {
+    const NEED = 5, LANES = 4, c = gameCtl(my, guide, resolve), bar = gameBar(letter, guide, NEED, letterSVG(letter, false, '#27324a'));
+    const pond = h('div', { class: 'arena pond' }), line = h('div', { class: 'fline' }, h('span', {}, '🪝'));
+    const rod = h('div', { class: 'rod' }, '🎣');
+    pond.append(rod, line); stage.replaceChildren(bar.el, pond);
+    const others = otherLetters(letter, 5), colors = ['#ff7a59', '#22b35e', '#f2a900', '#ec4899', '#3b82f6', '#8b5cf6'];
+    let caught = 0, wrongRun = 0, busy = false, shark = false, hinting = false, last = Date.now();
+    const fishes = () => [...pond.querySelectorAll('.fish')];
+    const hint = () => { hinting = true; fishes().forEach(f => f.classList.toggle('hint', f.__ok)); };
+    const spawn = (lane, first) => {
+      if (!c.live()) return;
+      const isGood = !fishes().some(f => f.__ok) || Math.random() < .3;
+      const l = isGood ? letter : pick(others), rtl = Math.random() < .5, dur = 8 + Math.random() * 3;
+      const f = h('button', { class: 'fish ' + (rtl ? 'rtl' : 'ltr') + (isGood && hinting ? ' hint' : ''), 'aria-label': l, style: `top:${22 + lane * 19}%;animation-duration:${dur}s;animation-delay:${first ? -(dur * (.25 + Math.random() * .5)) : 0}s`, html: fishSVG(l, pick(colors), rtl) });
+      f.__ok = isGood; f.__lane = lane;
+      f.addEventListener('animationend', e => { if (e.target === f && /^swim/.test(e.animationName)) { f.remove(); spawn(lane); } });
+      f.addEventListener('pointerdown', ev => { ev.preventDefault(); AE.ctxOK(); cast(f); });
+      pond.append(f);
+    };
+    const cast = async (f) => {
+      if (busy || shark || !c.live()) return;
+      busy = true; last = Date.now(); f.style.animationPlayState = 'paused';
+      const p = pond.getBoundingClientRect(), r = f.getBoundingClientRect(), x = r.left - p.left + r.width / 2, y = r.top - p.top + r.height / 2;
+      line.style.left = x + 'px'; rod.style.left = x + 'px'; line.classList.add('on'); line.style.height = y + 'px';
+      await sleepRaw(300); if (!c.live()) return;
+      if (f.__ok) {
+        caught++; wrongRun = 0; hinting = false; fishes().forEach(e => e.classList.remove('hint')); sfx('ok'); bar.mark(caught);
+        const left = r.left - p.left, top = r.top - p.top;
+        f.__ok = false; f.classList.remove('fish', 'ltr', 'rtl'); f.classList.add('hooked');
+        f.style.animation = 'none'; f.style.left = left + 'px'; f.style.top = top + 'px'; void f.offsetWidth;
+        f.style.top = '-90px'; line.style.height = '0px'; confetti(8, ['✨', '💧', '⭐']);
+        setTimeout(() => f.remove(), 500); c.later(900, () => spawn(f.__lane));
+        if (caught >= NEED) return c.finish(['s:' + letter, 'p:fishDone'], 'Kova doldu!');
+        guide.speak(['s:' + letter, praiseId()], '🐟');
+      } else {
+        c.mist++; wrongRun++; sfx('no'); restart(f.firstElementChild, 'wig');
+        guide.speak(['p:fishWrong', 's:' + letter], phraseText('fishWrong'));
+        await sleepRaw(350); if (!c.live()) return;
+        line.style.height = '0px'; f.style.animationPlayState = ''; if (wrongRun >= 2) hint();
+      }
+      await sleepRaw(250); if (!c.live()) return;
+      line.classList.remove('on'); busy = false;
+    };
+    const sharkPass = () => {
+      if (busy || shark) return;
+      shark = true; sfx('no'); const s = h('div', { class: 'shark', html: sharkSVG() }); pond.append(s); pond.classList.add('scare');
+      guide.speak(['p:fishShark'], phraseText('fishShark'));
+      setTimeout(() => { s.remove(); pond.classList.remove('scare'); shark = false; last = Date.now(); }, 3000);
+    };
+    for (let i = 0; i < LANES; i++) spawn(i, true);
+    c.every(13000, sharkPass);
+    c.every(1000, () => { if (!busy && !shark && Date.now() - last > 12000) { last = Date.now(); hint(); guide.speak(['s:' + letter]); } });
+    guide.speak(['p:fishIntro', 's:' + letter], phraseText('fishIntro'));
+  });
+}
+
+/* ---------- 3) Cadıdan Kaçış: her doğru cevapta köprüde bir adım. Cadı hiç yakalamaz. ---------- */
+function escapeGame({ stage, guide, letter, my }) {
+  return new Promise(resolve => {
+    const { has, good, bad } = wordSets(letter), STEPS = 6, c = gameCtl(my, guide, resolve);
+    const at = p => 30 + p * 9.3; /* basamağın sahnedeki yeri (%) */
+    const planks = Array.from({ length: STEPS }, (_, i) => h('i', { class: 'plank', style: `left:${at(i + 1)}%` }));
+    const kid = h('div', { class: 'kid', style: `left:${at(0)}%` }, h('span', {}, '🏃'));
+    const witch = h('div', { class: 'chaser', style: `left:${at(-1.8)}%`, html: cadiSVG() });
+    const scene = h('div', { class: 'escene' }, h('div', { class: 'water' }), planks, h('div', { class: 'home' }, '🏡'), witch, kid);
+    const snd = h('button', { class: 'btn blue small', onclick: () => { AE.ctxOK(); guide.speak(['s:' + letter]); } }, '🔊 Sesi dinle');
+    const opts = h('div', { class: 'tray' });
+    stage.replaceChildren(scene, snd, opts);
+    const nextGood = deck(good), nextBad = deck(bad);
+    let pos = 0, wp = -1.8, busy = true, tripped = false, trips = 0, reading = false;
+    const placeWitch = () => { witch.style.left = at(wp) + '%'; };
+    const trip = () => {
+      tripped = true; restart(witch, 'trip'); sfx('pop'); wp = Math.max(-1.8, pos - 2.4); placeWitch();
+      if (!reading && trips++ === 0) guide.speak(['p:escTrip'], phraseText('escTrip')); else guide.text(phraseText('escTrip'));
+    };
+    const ask = async (extra = []) => {
+      busy = false; tripped = false;
+      const g = nextGood(), b1 = nextBad(), b2 = nextBad([b1]);
+      const list = shuffle([g, b1, b2]);
+      let touched = false, wrong = 0;
+      const cards = list.map(o => {
+        const b = h('button', { class: 'food popin', 'aria-label': o.w }, h('span', {}, ico(o.e)));
+        b.__o = o; b.__ok = o === g;
+        b.onclick = async () => {
+          if (busy || !c.live()) return; AE.ctxOK(); touched = true;
+          if (b.__ok) {
+            busy = true; pos++; sfx('ok'); b.classList.add('right'); confetti(6, ['✨', '⭐']);
+            kid.style.left = at(pos) + '%'; restart(kid, 'jump'); if (planks[pos - 1]) planks[pos - 1].classList.add('on');
+            if (pos >= STEPS) {
+              kid.style.left = '90%'; wp = Math.min(wp, 0); placeWitch(); witch.classList.add('lost'); confetti(50);
+              return c.finish(['w:' + o.w, 'p:escWin'], phraseText('escWin'));
+            }
+            await guide.speak(['w:' + o.w, praiseId()], o.w); await sleepRaw(250);
+            if (c.live()) ask(['s:' + letter]);
+          } else {
+            c.mist++; wrong++; sfx('no'); restart(b, 'shakeit'); b.classList.add('dim');
+            wp = Math.min(pos - .9, wp + .4); placeWitch();
+            guide.speak(['w:' + o.w, againId(), 's:' + letter], o.w);
+            if (wrong >= 2) cards.forEach(x => x.classList.toggle('hint', x.__ok));
+          }
+        };
+        return b;
+      });
+      opts.replaceChildren(...cards);
+      c.later(11000, () => { if (cards[0].isConnected && !busy) cards.forEach(x => x.classList.toggle('hint', x.__ok)); });
+      /* resimlerin adlarını sırayla söyle; çocuk dokunursa kes */
+      if (extra.length && !(await guide.speak(extra))) return;
+      reading = true;
+      for (const b of cards) {
+        if (touched || !c.live() || !b.isConnected) break;
+        restart(b, 'saying');
+        if (!(await guide.speak(['w:' + b.__o.w], b.__o.w))) break;
+      }
+      reading = false;
+    };
+    c.every(250, () => {
+      if (busy || tripped) return;
+      wp = Math.min(pos - .9, wp + .045); placeWitch();
+      if (wp >= pos - .9) trip();
+    });
+    (async () => {
+      await guide.speak([has ? 'p:escIntroHas' : 'p:escIntro', 's:' + letter], phraseText(has ? 'escIntroHas' : 'escIntro'));
+      if (c.live()) ask();
+    })();
+  });
+}
+
+/* ---------- 4) Roket: doğru harflerle yakıt doldur, geri sayım, kalkış ---------- */
+const rocketSVG = () => `<svg viewBox="0 0 100 150" class="rocketsvg" aria-hidden="true">
+  <path class="flame" d="M36 112 Q50 156 64 112Z" fill="#ffb703"/>
+  <path d="M30 80 L8 118 L32 110Z M70 80 L92 118 L68 110Z" fill="#ef4444"/>
+  <path d="M50 4 C76 28 76 78 70 114 L30 114 C24 78 24 28 50 4Z" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
+  <path d="M50 4 C61 14 67 25 70 38 L30 38 C33 25 39 14 50 4Z" fill="#ef4444"/>
+  <circle cx="50" cy="66" r="15" fill="#7dd3fc" stroke="#3b82f6" stroke-width="5"/></svg>`;
+function rocketGame({ stage, guide, letter, my }) {
+  return new Promise(resolve => {
+    const NEED = 8, SLOTS = 6, c = gameCtl(my, guide, resolve);
+    const bar = gameBar(letter, guide, 0, `<div class="twin">${letterSVG(letter, true, '#27324a')}${letterSVG(letter, false, '#27324a')}</div>`);
+    const fill = h('i'), tank = h('div', { class: 'tank' }, h('span', {}, '⛽'), h('div', { class: 'tankbar' }, fill));
+    bar.dots.replaceWith(tank);
+    const sky = h('div', { class: 'arena sky' }), field = h('div', { class: 'stars6' }), rocket = h('div', { class: 'rocket', html: rocketSVG() });
+    sky.append(field, rocket); stage.replaceChildren(bar.el, sky);
+    const others = otherLetters(letter, 5), colors = ['#fde68a', '#bbf7d0', '#fbcfe8', '#bae6fd', '#ddd6fe', '#fed7aa'];
+    let n = 0, wrongRun = 0, hinting = false, last = Date.now();
+    const orbs = Array.from({ length: SLOTS }, () => h('div', { class: 'oslot' }));
+    field.append(...orbs);
+    const hint = () => { hinting = true; field.querySelectorAll('.orb').forEach(o => o.classList.toggle('hint', o.__ok)); };
+    const put = (slot, forceGood) => {
+      if (!c.live()) return;
+      const goodNow = [...field.querySelectorAll('.orb')].filter(o => o.__ok && !o.classList.contains('used')).length;
+      const isGood = forceGood || goodNow < 2 || (goodNow < 3 && Math.random() < .35);
+      const l = isGood ? letter : pick(others), up = Math.random() < .5;
+      const o = h('button', { class: 'orb popin' + (isGood && hinting ? ' hint' : ''), 'aria-label': up ? upper(l) : l, style: `--bc:${pick(colors)};--d:${(Math.random() * 2).toFixed(2)}s`, html: letterSVG(l, up, '#27324a') });
+      o.__ok = isGood;
+      o.addEventListener('pointerdown', ev => {
+        ev.preventDefault(); if (!c.live() || o.classList.contains('used')) return; AE.ctxOK(); last = Date.now();
+        if (o.__ok) {
+          o.classList.add('used'); n++; wrongRun = 0; hinting = false; field.querySelectorAll('.orb').forEach(x => x.classList.remove('hint'));
+          sfx('ok'); fill.style.width = (n / NEED * 100) + '%'; restart(rocket, 'rumble');
+          if (n >= NEED) return launch();
+          if (n % 3 === 0) guide.speak(['s:' + letter, praiseId()], '⛽'); else guide.speak(['s:' + letter], '⛽');
+          c.later(450, () => put(slot));
+        } else {
+          c.mist++; wrongRun++; sfx('no'); restart(o, 'shakeit');
+          guide.speak([againId(), 's:' + letter], 'Bu harfi ara!');
+          if (wrongRun >= 2) hint();
+        }
+      });
+      slot.replaceChildren(o);
+    };
+    const launch = async () => {
+      c.over = true; /* artık dokunuş sayılmaz */
+      field.replaceChildren(); const count = h('div', { class: 'count big' }, ''); sky.append(count);
+      const gone = () => my !== RUN;
+      await guide.speak(['p:rkFull'], phraseText('rkFull'));
+      for (const k of [3, 2, 1]) {
+        if (gone()) return resolve(0);
+        count.textContent = k; restart(count, 'popin'); await Promise.all([guide.speak(['d:' + k], String(k)), sleepRaw(900)]);
+      }
+      if (gone()) return resolve(0);
+      count.textContent = '🚀'; rocket.classList.add('fly'); sfx('ok'); confetti(60, ['✨', '⭐', '🌟', '🔥']);
+      await Promise.all([guide.speak(['p:rkGo'], phraseText('rkGo')), sleepRaw(2200)]);
+      c.finish([praiseId()], '🌟');
+    };
+    orbs.forEach((s, i) => put(s, i % 3 === 0));
+    c.every(1000, () => { if (Date.now() - last > 10000) { last = Date.now(); hint(); guide.speak(['s:' + letter]); } });
+    c.every(5000, () => { const free = orbs.filter(s => s.firstChild && !s.firstChild.__ok); if (free.length) put(pick(free)); });
+    guide.speak(['p:rkIntro', 's:' + letter], phraseText('rkIntro'));
+  });
+}
+
+/* ---------- oyunlar arası: yumurta biraz daha çatlar, büyük ▶ düğmesi ---------- */
+async function eggBreak({ stage, guide, my, color, cracks, key }) {
+  const big = h('div', { class: 'bigegg wobble', html: eggSVG(color, cracks) });
+  const b = h('button', { class: 'btn green pulse playbtn', 'aria-label': 'sıradaki oyun' }, '▶');
+  stage.replaceChildren(h('div', { class: 'eggwrap' }, big), b);
+  guide.speak(['p:' + key], phraseText(key));
+  await tapWait(b, my); sfx('pop');
+}
 
 </script>
 </body>
