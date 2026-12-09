@@ -1,0 +1,18 @@
+newmtl govde
+Kd 0.500 0.240 0.100
+
+newmtl kuyruk
+Kd 0.120 0.100 0.080
+
+newmtl bas
+Kd 0.850 0.350 0.350
+
+newmtl ibik
+Kd 0.850 0.080 0.080
+
+newmtl bacak
+Kd 0.850 0.700 0.300
+
+newmtl gogus
+Kd 0.300 0.140 0.070
+

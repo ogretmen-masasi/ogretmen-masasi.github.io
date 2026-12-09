@@ -1,0 +1,4 @@
+Kenney Car Kit (kart-*.glb, colormap.png): CC0, kenney.nl
+Quaternius LowPoly Animated Animals (Pig, Cow): CC0, quaternius.com
+Chicken (CC0, Čestmír Dammer, opengameart.org/content/chicken-animated): Blender'da OBJ'ye çevrildi, düz renk
+Rooster (CC0, Čestmír Dammer, opengameart.org/content/rooster-animated): Blender'da OBJ'ye çevrildi, elle boyandı (hindi yerine)
