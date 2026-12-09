@@ -436,6 +436,11 @@ html,body{background:#bfe8ff url(img/orman.webp) center bottom/cover no-repeat}
 .rocket.fly .flame{opacity:1}
 @keyframes liftoff{0%,15%{transform:translateX(0)}5%{transform:translateX(-4px)}10%{transform:translateX(4px)}100%{transform:translateY(-130vh)}}
 .count{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:110px;color:#fff;text-shadow:0 6px 0 rgba(0,0,0,.3)}
+
+.finalhead{text-align:center}.finalhead .reward{animation:pulse2 1.4s ease-in-out infinite}
+.fcell{border:0;font:inherit;cursor:pointer;animation:fpop .5s both;animation-delay:var(--d)}
+@keyframes fpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.finalbtn{background:#f5b301;color:#4a3300}
 </style>
 </head>
 <body>
@@ -553,6 +558,7 @@ const PHRASES = {
   cadiRetry:'Tekrar dene! Sesi iyi dinle.',
   cadiWin:'Cadı kaçtı! Orman sesleri geri geldi!',
   cadiReward:'Harika! Cadıyı sen kaçırdın!',
+  finalWin:'Tebrikler Giray! Bütün Harfiler uyandı! Sen Harf Ormanı şampiyonusun!',
   cadiLocked:'Adadaki bütün yumurtalar uyanınca cadı gelecek.',
   surprise:'Sürpriz!',
   gNext:'Süper! Sıradaki oyun!',
@@ -929,7 +935,7 @@ const tapWait = (btn, my) => new Promise(res => btn.addEventListener('click', ()
 
 function go(screen, param) {
   RUN++; AE.stop(); SCREEN = screen; PARAM = param;
-  const fn = { home: scHome2, map: scWorld, world: scWorld, lesson: scMission, mission: scMission, bridge: scBridge, cadi: scCadi, story: scStory, activity: scActivity, numbers: scNumbers, numlesson: scNumLesson, album: scAlbum2, parent: scParent }[screen];
+  const fn = { home: scHome2, map: scWorld, world: scWorld, lesson: scMission, mission: scMission, bridge: scBridge, cadi: scCadi, final: scFinal, story: scStory, activity: scActivity, numbers: scNumbers, numlesson: scNumLesson, album: scAlbum2, parent: scParent }[screen];
   const my = RUN;
   Promise.resolve().then(() => fn(my, param)).catch(e => { if (e !== CANCEL) console.error(e); });
 }
@@ -1416,6 +1422,7 @@ function nestEl(l, g) {
 function scWorld(my) {
   const P = activityPools(), bridgeOK = P.syls.length > 0, count = learned().length;
   const stage = h('div', { class: 'stage' },
+    allAwake() ? finalBtn() : null,
     h('button', { class: 'bridgebtn' + (bridgeOK ? '' : ' lock'), onclick: () => bridgeOK ? go('bridge') : sfx('no') },
       h('span', { class: 'em' }, '🌉'), h('span', {}, 'Hece Köprüsü', h('small', {}, bridgeOK ? 'Harfiler el ele tutuşur, birlikte okunur' : 'Önce bir sesli ve bir sessiz Harfi uyandır'))),
     GROUPS.map((g, gi) => h('div', { class: 'isl', style: `--c:${g.color};--s:${g.soft}` },
@@ -1543,7 +1550,7 @@ async function scMission(my, letter) {
   await guide.speak(['p:newFriend', 's:' + letter], 'Yeni bir Harfi arkadaşın oldu!'); alive(my);
   hf.innerHTML = harfiSVG(letter, { mood: 'happy' });
   hf.onclick = () => { hf.classList.remove('hop'); void hf.offsetWidth; hf.classList.add('hop'); guide.speak(['s:' + letter]); };
-  const row = h('div', { style: 'display:grid;gap:10px;width:100%;max-width:340px;margin-top:6px' }, nx ? h('button', { class: 'btn green', onclick: () => go('mission', nx) }, `Sıradaki yumurta ▶`) : null, h('button', { class: 'btn blue small', onclick: () => go('world') }, 'Ormana dön'));
+  const row = h('div', { style: 'display:grid;gap:10px;width:100%;max-width:340px;margin-top:6px' }, nx ? h('button', { class: 'btn green', onclick: () => go('mission', nx) }, `Sıradaki yumurta ▶`) : allAwake() ? finalBtn() : null, h('button', { class: 'btn blue small', onclick: () => go('world') }, 'Ormana dön'));
   stage.append(row);
 }
 
@@ -2066,6 +2073,24 @@ async function eggBreak({ stage, guide, my, color, cracks, key }) {
   stage.replaceChildren(h('div', { class: 'eggwrap' }, big), b);
   guide.speak(['p:' + key], phraseText(key));
   await tapWait(b, my); sfx('pop');
+}
+
+/* ====== v5: büyük final — bütün Harfiler uyanınca kutlama ve tekrar oyunları ====== */
+const allAwake = () => ORDER.every(l => S.done[l]);
+const finalBtn = () => h('button', { class: 'cadibtn finalbtn hot', onclick: () => { AE.ctxOK(); sfx('pop'); go('final'); } },
+  h('span', { class: 'em' }, '🏆'), h('span', {}, 'Büyük kutlama!', h('small', {}, 'Bütün Harfiler uyandı')));
+
+async function scFinal(my) {
+  AE.preload(['p:finalWin', ...ORDER.map(l => 's:' + l)]);
+  const cell = l => { const b = h('button', { class: 'acell2 fcell', style: `--d:${(ORDER.indexOf(l) % 7) * .12}s`, onclick: () => { AE.ctxOK(); b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); AE.say(['s:' + l]); } },
+    h('div', { class: 'nestart', html: harfiSVG(l) }), h('b', {}, l.toLocaleUpperCase('tr') + l)); return b; };
+  const rnd = h('button', { class: 'btn green', onclick: () => { AE.ctxOK(); sfx('pop'); go('mission', pick(ORDER)); } }, '🎮 Bir Harfiyle yeniden oyna ▶');
+  const sc = mount(topbar('Harf Ormanı', () => go('world'), null), h('div', { class: 'stage' },
+    h('div', { class: 'card finalhead' }, h('div', { class: 'reward' }, '🏆'), h('h2', { class: 'big' }, 'Bütün Harfiler uyandı!'), h('div', { class: 'starrow', style: 'font-size:34px' }, '⭐⭐⭐')),
+    h('div', { class: 'card' }, h('div', { class: 'agrid' }, ORDER.map(cell))),
+    h('div', { style: 'display:grid;gap:10px;width:100%;max-width:340px;margin:8px auto' }, rnd, h('button', { class: 'btn blue small', onclick: () => go('world') }, 'Ormana dön'))));
+  sc.classList.add('forestbg'); sfx('ok'); confetti(80, ['✨', '⭐', '🎉', '🌟', '🎈']); setTimeout(() => RUN === my && confetti(50, ['✨', '🎈', '💛']), 1400);
+  await AE.say(['p:finalWin']);
 }
 
 </script>
