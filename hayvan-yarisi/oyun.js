@@ -54,11 +54,11 @@ const TEMALAR = {
 };
 // tur: tur sayısı; yag/diken/kaya/gok: tuzak sayıları; hiz: rakip hız çarpanı
 const BOLUMLER = [
-  { ad: 'Çiftlik Yolu', tema: 'cim',    R: 135, k1: 3, k2: 5, a1: 36, a2: 20, ph: 1.0, tur: 2, yag: 4, diken: 3, kaya: 0, gok: 0, hiz: 0.96 },
-  { ad: 'Çam Ormanı',   tema: 'orman',  R: 140, k1: 2, k2: 4, a1: 34, a2: 18, ph: 2.1, tur: 3, yag: 4, diken: 4, kaya: 1, gok: 0, hiz: 0.98 },
-  { ad: 'Sıcak Çöl',    tema: 'col',    R: 145, k1: 3, k2: 6, a1: 32, a2: 22, ph: 0.3, tur: 3, yag: 3, diken: 5, kaya: 2, gok: 1, hiz: 1.00 },
-  { ad: 'Buz Dağı',     tema: 'kar',    R: 135, k1: 4, k2: 5, a1: 30, a2: 20, ph: 4.0, tur: 3, yag: 9, diken: 4, kaya: 2, gok: 0, hiz: 1.02 },
-  { ad: 'Ateş Yanardağı', tema: 'volkan', R: 150, k1: 3, k2: 7, a1: 36, a2: 16, ph: 5.2, tur: 3, yag: 4, diken: 5, kaya: 3, gok: 4, hiz: 1.04 },
+  { ad: 'Çiftlik Yolu', tema: 'cim',    R: 135, k1: 2, k2: 3, a1: 18, a2: 6, ph: 1.0, tur: 2, yag: 4, diken: 3, kaya: 0, gok: 0, hiz: 0.96 },
+  { ad: 'Çam Ormanı',   tema: 'orman',  R: 140, k1: 2, k2: 4, a1: 24, a2: 6, ph: 2.1, tur: 3, yag: 4, diken: 4, kaya: 1, gok: 0, hiz: 0.98 },
+  { ad: 'Sıcak Çöl',    tema: 'col',    R: 145, k1: 3, k2: 4, a1: 16, a2: 6, ph: 0.3, tur: 3, yag: 3, diken: 5, kaya: 2, gok: 1, hiz: 1.00 },
+  { ad: 'Buz Dağı',     tema: 'kar',    R: 135, k1: 2, k2: 5, a1: 24, a2: 4, ph: 4.0, tur: 3, yag: 9, diken: 4, kaya: 2, gok: 0, hiz: 1.02 },
+  { ad: 'Ateş Yanardağı', tema: 'volkan', R: 150, k1: 3, k2: 5, a1: 18, a2: 4, ph: 5.2, tur: 3, yag: 4, diken: 5, kaya: 3, gok: 4, hiz: 1.04 },
 ];
 
 let orn, teg, yan, ADIM, dunya = null, bolum = 0, TUR_SAYISI = 2;
@@ -325,7 +325,18 @@ function tonluMalzeme(mat, renkNo) {
   const t = new THREE.CanvasTexture(c); t.flipY = mat.map.flipY; t.colorSpace = mat.map.colorSpace; t.wrapS = mat.map.wrapS; t.wrapT = mat.map.wrapT;
   const m2 = mat.clone(); m2.map = t; return (tonMat[an] = m2);
 }
-function arabaYap(renkNo, hayvanNo) {
+const ARABA_AD = ['Klasik', 'Yarış', 'Gelecek'];
+const EK_AYAR = { 1: { ol: 2.3, y: .42, z: -.12 }, 2: { ol: 2.3, y: .42, z: -.1 } };   // v11: ek araba ölçeği ve hayvan koltuğu (model biriminde)
+function arabaYap(renkNo, hayvanNo, modelNo = 0) {
+  if (modelNo && MODEL && MODEL.yeni && MODEL.yeni.ek && MODEL.yeni.ek[modelNo]) {
+    const g = new THREE.Group(), k = klonla(MODEL.yeni.ek[modelNo]), e = EK_AYAR[modelNo];
+    k.scale.setScalar(e.ol); g.add(k);
+    const sl = new THREE.Group(); sl.position.set(0, e.y * e.ol, e.z * e.ol); g.add(sl);
+    g.userData = { slot: sl, hayvan: -1 };
+    if (renkNo === 0) { const ok = okYap(); ok.position.y = 6.2; g.add(ok); g.userData.ok = ok; }
+    hayvanKoy(g, hayvanNo);
+    return g;
+  }
   if (MODEL && MODEL.yeni) {
     const g = new THREE.Group(), k = klonla(MODEL.yeni.araba), OL = 1.5;
     k.traverse((n) => { if (n.isMesh && n.material && (n.material.name === 'scarlet' || n.material.name === 'striped')) n.material = tonluMalzeme(n.material, renkNo); });
@@ -412,7 +423,7 @@ function baslangicDiz(secilen) {
     const i0 = (ORNEK - Math.round(geriler[k] / ADIM)) % ORNEK, p = orn[i0], n = yan[i0], t = teg[i0];
     const a = {
       k, oyuncu: k === 0, x: p.x + n.x * yanlar[k], z: p.z + n.y * yanlar[k], h: Math.atan2(t.x, t.y), v: 0, steer: 0, i: i0, tur: -1, yanal: 0,
-      kx: 0, kz: 0, bit: 0, yavas: 0, sal: 0, spin: 0, sd: 1, bekle: {}, hayvan: hayv[k], mesh: arabaYap(k, hayv[k]),
+      kx: 0, kz: 0, bit: 0, yavas: 0, sal: 0, spin: 0, sd: 1, bekle: {}, hayvan: hayv[k], mesh: arabaYap(k, hayv[k], k === 0 ? arabaSec : (arabaSec + k) % ARABA_AD.length),
       hizAI: 43 + Math.random() * 5, serit: (Math.random() - .5) * 18, sald: Math.random() < .8, saldT: 0,
     };
     a.mesh.position.set(a.x, 0, a.z); a.mesh.rotation.y = a.h; scene.add(a.mesh); arabalar.push(a);
@@ -433,7 +444,7 @@ function yolaBak(a) {
 }
 
 /* ===== Durum ===== */
-let durum = 'menu', secilen = 0, bitenSayi = 0, T = 0;
+let durum = 'menu', secilen = 0, arabaSec = +(localStorage.getItem('hy_araba') || 0), bitenSayi = 0, T = 0;
 const girdi = { sol: false, sag: false };
 let acik = +(localStorage.getItem('hy_acik') || 1);
 
@@ -498,7 +509,7 @@ function guncelle(dt) {
   tehlikeGuncelle(dt);
   for (const a of arabalar) {
     if (a.spin > 0) { a.spin -= dt; a.h += a.sd * dt * 9; a.steer = 0; }
-    else if (a.oyuncu) a.steer += (((girdi.sol ? 1 : 0) - (girdi.sag ? 1 : 0)) - a.steer) * Math.min(1, dt * 9);
+    else if (a.oyuncu) a.steer += (((girdi.sol ? 1 : 0) - (girdi.sag ? 1 : 0)) - a.steer) * Math.min(1, dt * 6);
     else { const [tx, tz] = aiHedef(a); a.steer = Math.max(-1, Math.min(1, norm(Math.atan2(tx - a.x, tz - a.z) - a.h) * 2.2)); }
     const kosu = durum === 'yaris' || durum === 'bitti';
     let tavan = kosu ? SON_DEGER.baz : 0;
@@ -509,11 +520,15 @@ function guncelle(dt) {
     }
     if (a.nitro > 0) { a.nitro -= dt; tavan *= 1.4; }
     if (a.bit && a.oyuncu) tavan = 24;
-    if (Math.abs(a.yanal) > GENIS / 2) tavan *= .6;
+    if (Math.abs(a.yanal) > GENIS / 2) tavan *= .8;
     for (const k in a.bekle) if (a.bekle[k] > 0) a.bekle[k] -= dt;
     if (a.yavas > 0) { tavan *= .5; a.yavas -= dt; }
     a.v += (tavan - a.v) * Math.min(1, dt * SON_DEGER.ivme);
     a.h += a.steer * SON_DEGER.don * dt * (.35 + .65 * Math.min(1, a.v / 18));
+    if (a.oyuncu && a.spin <= 0 && kosu) {   // v11 yol yardımı: basmayınca araba yolu kendisi izler, basınca hafif yardım eder
+      const j = (a.i + 8) % ORNEK, pk = Math.max(-1, Math.min(1, a.yanal / (GENIS / 2))) * .5, ta = Math.atan2(teg[j].x - yan[j].x * pk, teg[j].y - yan[j].y * pk), gir = (girdi.sol ? 1 : 0) - (girdi.sag ? 1 : 0);
+      a.h += norm(ta - a.h) * dt * (gir ? .6 : 2.6);
+    }
     a.x += Math.sin(a.h) * a.v * dt + a.kx * dt; a.z += Math.cos(a.h) * a.v * dt + a.kz * dt;
     a.kx *= Math.max(0, 1 - dt * 5); a.kz *= Math.max(0, 1 - dt * 5);
     yolaBak(a);
@@ -574,6 +589,15 @@ function hayvanDugmeleri() {
   HAYVANLAR.forEach((h, i) => {
     const b = document.createElement('button'); b.className = i === secilen ? 'sec' : ''; b.textContent = h.sim;
     b.onclick = () => { secilen = i; hayvanDugmeleri(); if (arabalar[0]) degistirHayvan(i); }; k2.appendChild(b);
+  });
+}
+function arabaDugmeleri() {
+  const kap = $('arabalar'); if (!kap) return; kap.innerHTML = '';
+  const var_ = (i) => i === 0 || (MODEL && MODEL.yeni && MODEL.yeni.ek && MODEL.yeni.ek[i]);
+  ARABA_AD.forEach((ad, i) => {
+    if (!var_(i)) return;
+    const b = document.createElement('div'); b.className = 'araba' + (i === arabaSec ? ' sec' : ''); b.textContent = '🏎️ ' + ad;
+    b.onclick = () => { arabaSec = i; localStorage.setItem('hy_araba', i); arabaDugmeleri(); baslangicDiz(secilen); }; kap.appendChild(b);
   });
 }
 function degistirHayvan(i) {
@@ -701,7 +725,7 @@ function dongu(t) {
   renderer.render(scene, kamera);
 }
 
-hayvanDugmeleri();
+hayvanDugmeleri(); arabaDugmeleri();
 if (IZLE) izleBaslat();
 else {
   bolumKur(0); baslangicDiz(secilen); kameraGuncelle(1, true); bolumDugmeleri();

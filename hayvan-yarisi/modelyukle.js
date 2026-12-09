@@ -72,7 +72,10 @@ async function yeniYukle() {
   const hayvan = { 0: domuz, 1: horoz, 2: okuz, 3: tavuk };
   for (const o of Object.values(hayvan)) o.traverse((n) => { if (n.isMesh) n.castShadow = true; });
   araba.traverse((n) => { if (n.isMesh) n.castShadow = true; });
-  return { araba, hayvan };
+  // v11: ek arabalar (Kenney Car Kit, CC0): ortak doku modeller/Textures/colormap.png
+  const ek = {};
+  for (const [no, ad] of [[1, 'yaris'], [2, 'gelecek']]) { try { const o = (await yk.loadAsync(`modeller/kenney-${ad}.glb`)).scene; o.traverse((n) => { if (n.isMesh) n.castShadow = true; }); ek[no] = o; } catch (e) { console.warn('ek araba yüklenemedi', ad, e); } }
+  return { araba, hayvan, ek };
 }
 
 export async function modelleriYukle() {
