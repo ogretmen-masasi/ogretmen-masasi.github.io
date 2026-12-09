@@ -54,13 +54,33 @@ const TEMALAR = {
 };
 // tur: tur sayısı; yag/diken/kaya/gok: tuzak sayıları; hiz: rakip hız çarpanı
 const BOLUMLER = [
-  { ad: 'Çiftlik Yolu', tema: 'cim',    R: 135, k1: 2, k2: 3, a1: 18, a2: 6, ph: 1.0, tur: 2, yag: 4, diken: 3, kaya: 0, gok: 0, hiz: 0.96 },
-  { ad: 'Çam Ormanı',   tema: 'orman',  R: 140, k1: 2, k2: 4, a1: 24, a2: 6, ph: 2.1, tur: 3, yag: 4, diken: 4, kaya: 1, gok: 0, hiz: 0.98 },
-  { ad: 'Sıcak Çöl',    tema: 'col',    R: 145, k1: 3, k2: 4, a1: 16, a2: 6, ph: 0.3, tur: 3, yag: 3, diken: 5, kaya: 2, gok: 1, hiz: 1.00 },
-  { ad: 'Buz Dağı',     tema: 'kar',    R: 135, k1: 2, k2: 5, a1: 24, a2: 4, ph: 4.0, tur: 3, yag: 9, diken: 4, kaya: 2, gok: 0, hiz: 1.02 },
-  { ad: 'Ateş Yanardağı', tema: 'volkan', R: 150, k1: 3, k2: 5, a1: 18, a2: 4, ph: 5.2, tur: 3, yag: 4, diken: 5, kaya: 3, gok: 4, hiz: 1.04 },
+  { ad: 'Çiftlik Yolu', tema: 'cim',    sekil: [[-150,-90],[150,-90],[150,90],[-150,90]], r: 60, tur: 2, yag: 4, diken: 3, kaya: 0, gok: 0, hiz: 0.96 },
+  { ad: 'Çam Ormanı',   tema: 'orman',  sekil: [[-160,-100],[160,-100],[160,20],[70,20],[70,110],[-160,110]], r: 50, tur: 3, yag: 4, diken: 4, kaya: 1, gok: 0, hiz: 0.98 },
+  { ad: 'Sıcak Çöl',    tema: 'col',    sekil: [[-170,-100],[90,-100],[170,-30],[170,60],[60,110],[-40,40],[-110,110],[-170,60]], r: 50, tur: 3, yag: 3, diken: 5, kaya: 2, gok: 1, hiz: 1.00 },
+  { ad: 'Buz Dağı',     tema: 'kar',    sekil: [[-160,-90],[160,-90],[170,40],[0,120],[-170,40]], r: 55, tur: 3, yag: 9, diken: 4, kaya: 2, gok: 0, hiz: 1.02 },
+  { ad: 'Ateş Yanardağı', tema: 'volkan', sekil: [[-170,-60],[-80,-110],[120,-110],[170,-30],[120,40],[-10,40],[-30,110],[-170,110]], r: 45, tur: 3, yag: 4, diken: 5, kaya: 3, gok: 4, hiz: 1.04 },
 ];
 
+/* v11b: pist = köşeli çokgen; köşeler yay ile yuvarlanır, kenarlar tam düz kalır. Başlangıç, ilk kenarın ortasında (düzlükte) */
+function pistNoktalari(sekil, yr) {
+  const mid = [(sekil[0][0] + sekil[1][0]) / 2, (sekil[0][1] + sekil[1][1]) / 2], poly = [mid, ...sekil.slice(1), sekil[0]], n = poly.length, cik = [];
+  for (let i = 0; i < n; i++) {
+    const P = poly[i], A = poly[(i + n - 1) % n], B = poly[(i + 1) % n];
+    let u = [A[0] - P[0], A[1] - P[1]], v = [B[0] - P[0], B[1] - P[1]]; const lu = Math.hypot(...u), lv = Math.hypot(...v);
+    u = [u[0] / lu, u[1] / lu]; v = [v[0] / lv, v[1] / lv];
+    const s = [u[0] + v[0], u[1] + v[1]], ls = Math.hypot(...s);
+    if (ls < 1e-6) { cik.push(P); continue; }
+    const th = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1])));
+    const d = Math.min(yr / Math.tan(th / 2), .48 * Math.min(lu, lv)), rr = d * Math.tan(th / 2), k = rr / Math.sin(th / 2);
+    const T1 = [P[0] + u[0] * d, P[1] + u[1] * d], C = [P[0] + s[0] / ls * k, P[1] + s[1] / ls * k];
+    const a1 = Math.atan2(T1[1] - C[1], T1[0] - C[0]), a2 = Math.atan2(P[1] + v[1] * d - C[1], P[0] + v[0] * d - C[0]);
+    const dl = ((a2 - a1 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, m = Math.max(2, Math.floor(Math.abs(dl) * rr / 6));
+    for (let j = 0; j <= m; j++) { const a = a1 + dl * j / m; cik.push([C[0] + Math.cos(a) * rr, C[1] + Math.sin(a) * rr]); }
+  }
+  const o = [];
+  for (let i = 0; i < cik.length; i++) { const a = cik[i], b = cik[(i + 1) % cik.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.floor(l / 8)); for (let j = 0; j < m; j++) o.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m]); }
+  return o;
+}
 let orn, teg, yan, ADIM, dunya = null, bolum = 0, TUR_SAYISI = 2;
 const tehlikeler = [];
 let rs = 1; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;   // sabit rastgele: PC ile telefon aynı sahneyi görür
@@ -113,8 +133,7 @@ function bolumKur(no) {
     scene.background = new THREE.CanvasTexture(c); scene.background.colorSpace = THREE.SRGBColorSpace;
     scene.fog = new THREE.Fog(T.sis, 120, 430); hemi.color.setHex(T.hemi[0]); hemi.groundColor.setHex(T.hemi[1]); }
   // pist şekli
-  const N = 14, nok = [];
-  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, r = L.R + L.a1 * Math.sin(L.k1 * a + L.ph) + L.a2 * Math.cos(L.k2 * a + L.ph * 2); nok.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); }
+  const nok = pistNoktalari(L.sekil, L.r).map((p) => new THREE.Vector3(p[0], 0, p[1]));   // v11b: düz yollar + yumuşak köşeler
   const egri = new THREE.CatmullRomCurve3(nok, true, 'centripetal');
   orn = egri.getSpacedPoints(ORNEK).slice(0, ORNEK);
   teg = orn.map((p, i) => { const b = orn[(i + 1) % ORNEK], a = orn[(i - 1 + ORNEK) % ORNEK]; return new THREE.Vector2(b.x - a.x, b.z - a.z).normalize(); });
@@ -326,6 +345,7 @@ function tonluMalzeme(mat, renkNo) {
   const m2 = mat.clone(); m2.map = t; return (tonMat[an] = m2);
 }
 const ARABA_AD = ['Klasik', 'Yarış', 'Gelecek'];
+const RAKIP_ARABA = [0, 1, 2, 0];   // rakip arabaları sabit; yalnız oyuncunun arabası seçilir
 const EK_AYAR = { 1: { ol: 2.3, y: .42, z: -.12 }, 2: { ol: 2.3, y: .42, z: -.1 } };   // v11: ek araba ölçeği ve hayvan koltuğu (model biriminde)
 function arabaYap(renkNo, hayvanNo, modelNo = 0) {
   if (modelNo && MODEL && MODEL.yeni && MODEL.yeni.ek && MODEL.yeni.ek[modelNo]) {
@@ -423,7 +443,7 @@ function baslangicDiz(secilen) {
     const i0 = (ORNEK - Math.round(geriler[k] / ADIM)) % ORNEK, p = orn[i0], n = yan[i0], t = teg[i0];
     const a = {
       k, oyuncu: k === 0, x: p.x + n.x * yanlar[k], z: p.z + n.y * yanlar[k], h: Math.atan2(t.x, t.y), v: 0, steer: 0, i: i0, tur: -1, yanal: 0,
-      kx: 0, kz: 0, bit: 0, yavas: 0, sal: 0, spin: 0, sd: 1, bekle: {}, hayvan: hayv[k], mesh: arabaYap(k, hayv[k], k === 0 ? arabaSec : (arabaSec + k) % ARABA_AD.length),
+      kx: 0, kz: 0, bit: 0, yavas: 0, sal: 0, spin: 0, sd: 1, bekle: {}, hayvan: hayv[k], mesh: arabaYap(k, hayv[k], k === 0 ? arabaSec : RAKIP_ARABA[k]),
       hizAI: 43 + Math.random() * 5, serit: (Math.random() - .5) * 18, sald: Math.random() < .8, saldT: 0,
     };
     a.mesh.position.set(a.x, 0, a.z); a.mesh.rotation.y = a.h; scene.add(a.mesh); arabalar.push(a);
@@ -591,14 +611,33 @@ function hayvanDugmeleri() {
     b.onclick = () => { secilen = i; hayvanDugmeleri(); if (arabalar[0]) degistirHayvan(i); }; k2.appendChild(b);
   });
 }
+/* v11b: araba seçim menüsü (ayrı ekran, resimli kartlar) */
+const onizle = {};
+function onizleYap(no) {
+  if (onizle[no]) return onizle[no];
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(260, 160); r.setPixelRatio(1);
+  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 2.4)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(3, 6, 4); s.add(d);
+  const m = klonla(no === 0 ? MODEL.yeni.araba : MODEL.yeni.ek[no]), b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), u = 3.2 / Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
+  m.scale.setScalar(u); m.position.set(-c.x * u, -b.min.y * u, -c.z * u); const g = new THREE.Group(); g.add(m); g.rotation.y = 2.4; s.add(g);
+  const k = new THREE.PerspectiveCamera(32, 260 / 160, .1, 50); k.position.set(0, 3.2, 5.6); k.lookAt(0, .45, 0);
+  r.render(s, k); const url = r.domElement.toDataURL('image/png'); r.dispose(); return (onizle[no] = url);
+}
+const arabaVar = (i) => i === 0 || (MODEL && MODEL.yeni && MODEL.yeni.ek && MODEL.yeni.ek[i]);
 function arabaDugmeleri() {
-  const kap = $('arabalar'); if (!kap) return; kap.innerHTML = '';
-  const var_ = (i) => i === 0 || (MODEL && MODEL.yeni && MODEL.yeni.ek && MODEL.yeni.ek[i]);
+  const ac = $('arabaAc'); if (!ac || !MODEL || !MODEL.yeni) return;
+  ac.style.display = ''; ac.innerHTML = '<img src="' + onizleYap(arabaSec) + '"><span>🏎️ Araba: <b>' + ARABA_AD[arabaSec] + '</b><br>değiştirmek için dokun</span>';
+  ac.onclick = arabaMenuAc;
+}
+function arabaMenuAc() {
+  const m = $('arabaMenu'), kap = $('arabaKartlar'); kap.innerHTML = '';
   ARABA_AD.forEach((ad, i) => {
-    if (!var_(i)) return;
-    const b = document.createElement('div'); b.className = 'araba' + (i === arabaSec ? ' sec' : ''); b.textContent = '🏎️ ' + ad;
-    b.onclick = () => { arabaSec = i; localStorage.setItem('hy_araba', i); arabaDugmeleri(); baslangicDiz(secilen); }; kap.appendChild(b);
+    if (!arabaVar(i)) return;
+    const k = document.createElement('div'); k.className = 'kart' + (i === arabaSec ? ' sec' : '');
+    k.innerHTML = '<img src="' + onizleYap(i) + '"><b>' + ad + '</b><em>' + (i === arabaSec ? '✔ SEÇİLDİ' : 'Seç') + '</em>';
+    k.onclick = () => { arabaSec = i; localStorage.setItem('hy_araba', i); baslangicDiz(secilen); arabaMenuAc(); arabaDugmeleri(); };
+    kap.appendChild(k);
   });
+  m.style.display = 'flex'; $('arabaTamam').onclick = () => { m.style.display = 'none'; };
 }
 function degistirHayvan(i) {
   const o = arabalar[0], eski = o.hayvan, diger = arabalar.find((a, k) => k && a.hayvan === i);
