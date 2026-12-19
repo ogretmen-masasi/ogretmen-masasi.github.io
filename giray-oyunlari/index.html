@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122820"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./simge-192.png"><title>Giray’ın Oyunları</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff9ec;background:radial-gradient(ellipse at top,#315d48,#122820 68%);font:16px system-ui,sans-serif;min-height:100dvh}
+main{max-width:960px;margin:auto;padding:clamp(21px,6vw,55px) clamp(14px,5vw,34px) 30px}
+h1{font-size:clamp(32px,8vw,62px);margin:0 0 20px;line-height:1.06;letter-spacing:-.04em}
+nav{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr))}
+a{display:flex;position:relative;isolation:isolate;min-height:clamp(120px,23vh,250px);align-items:end;justify-content:space-between;gap:8px;border:1px solid #fff6;border-radius:22px;padding:15px;overflow:hidden;color:inherit;text-decoration:none;font-weight:800;font-size:clamp(21px,5vw,29px);background:#264a3e;box-shadow:0 9px 22px #0004}
+a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#081b16f9,#112e2211 80%)}a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+a:focus-visible{outline:4px solid #ffdc77;outline-offset:4px}a span:last-child{color:#ffda84}
+</style></head><body><main><h1>Giray’ın Oyunları</h1>
+<nav aria-label="Oyunlar">
+<a href="./harf-ormani/"><img src="./harf-ormani/img/sahne/koru.webp" alt=""><span>Harf Ormanı</span><span aria-hidden="true">›</span></a>
+<a href="./dinozor-parki/"><img src="./dinozor-parki/resim/macera.webp" alt=""><span>Dinozor Parkı</span><span aria-hidden="true">›</span></a>
+<a href="./hayvan-yarisi/"><img src="./yaris-kapak.png" alt=""><span>Hayvan Yarışı</span><span aria-hidden="true">›</span></a>
+</nav></main><script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>
