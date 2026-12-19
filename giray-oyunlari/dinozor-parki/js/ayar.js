@@ -47,7 +47,7 @@ export const sinir = (x, a, b) => Math.max(a, Math.min(b, x));
 export const yumusat = (a, b, k) => a + (b - a) * k;
 
 // Kayıt: localStorage 'dinozorParki.v1'; bozuk ya da erişilemezse varsayılan
-const ANAHTAR = 'dinozorParki.v1';
+const ANAHTAR = 'giray-oyunlari-dino-ilerleme-v1';
 const BOLUMLER = ['orman', 'col', 'volkan'];
 const VARSAYILAN = () => ({ yildiz: 0, yumurta: 0, enIyiSure: 0, acilan: ['Triceratops', 'Stegosaurus', 'Parasaurolophus'], cikan: [], son: 'Triceratops',
   bolumler: { orman: { bitti: false, yildiz: 0 }, col: { bitti: false, yildiz: 0 }, volkan: { bitti: false, yildiz: 0 } }, sonBolum: 'orman', gorulenBolum: ['orman'] });
